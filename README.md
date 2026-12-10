@@ -154,8 +154,10 @@ Full methodology, script, and every individual run:
 
 ## Download
 
-Get the latest build from
-[GitHub Releases](https://github.com/SegMind25/SteamRust/releases/latest):
+Get the latest stable version from
+[GitHub Releases](https://github.com/SegMind25/SteamRust/releases/latest), or the
+newest build of `main` from the
+[continuous release](https://github.com/SegMind25/SteamRust/releases/tag/continuous):
 
 | File | Platform & install |
 | --- | --- |
@@ -227,9 +229,11 @@ details and the [changelog](CHANGELOG.md) for release history.
 ## Build from source
 
 Every push to `main` is built for Linux and Windows by
-[GitHub Actions](.github/workflows/build.yml); download the results from the
-run's **Artifacts**, or from [Releases](https://github.com/SegMind25/SteamRust/releases)
-for tagged versions (`git tag v1.0.0 && git push --tags`).
+[GitHub Actions](.github/workflows/build.yml) and published to the rolling
+[**continuous** release](https://github.com/SegMind25/SteamRust/releases/tag/continuous),
+which always has the newest packages. Stable versions come from tags
+(`git tag v1.0.0 && git push --tags`) and appear under
+[Releases](https://github.com/SegMind25/SteamRust/releases).
 
 To build locally you need [Rust](https://rustup.rs). On Linux, install the
 libudev, D-Bus, OpenSSL and xkbcommon development packages (`libudev-dev

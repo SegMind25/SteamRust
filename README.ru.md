@@ -192,7 +192,7 @@ fn page() {
 
 Каждый пуш в `main` собирается для Linux и Windows в
 [GitHub Actions](.github/workflows/build.yml): готовые файлы лежат в
-**Artifacts** запуска, а для тегов `v*` — в [релизах](https://github.com/SegMind25/SteamRust/releases).
+[непрерывном релизе **continuous**](https://github.com/SegMind25/SteamRust/releases/tag/continuous), который обновляется при каждом пуше; стабильные версии с тегами `v*` — в [релизах](https://github.com/SegMind25/SteamRust/releases).
 
 Для локальной сборки нужен [Rust](https://rustup.rs); на Windows — MinGW-w64
 и GNU-тулчейн.
