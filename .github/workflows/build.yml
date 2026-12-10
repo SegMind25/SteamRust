@@ -332,6 +332,20 @@ jobs:
             -o -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name 'PKGBUILD' -o -name '*.flatpak' -o -name '*.exe' -o -name '*.zip' \) \
             -exec cp {} release/ \;
           cd release
+          # Fixed names, so the website can link straight to each file.
+          for f in *; do
+            case "$f" in
+              RustSteam-Setup-*.exe) mv -- "$f" RustSteam-Setup.exe ;;
+              RustSteam-*-portable.zip) mv -- "$f" RustSteam-portable.zip ;;
+              RustSteam-*-x86_64.AppImage) mv -- "$f" RustSteam-x86_64.AppImage ;;
+              RustSteam-*-x86_64.AppImage.zsync) mv -- "$f" RustSteam-x86_64.AppImage.zsync ;;
+              RustSteam-*-x86_64.flatpak) mv -- "$f" RustSteam-x86_64.flatpak ;;
+              ruststeam_*_amd64.deb) mv -- "$f" ruststeam_amd64.deb ;;
+              ruststeam-bin-*.pkg.tar.zst) mv -- "$f" ruststeam-bin-x86_64.pkg.tar.zst ;;
+              ruststeam-*.x86_64.rpm) mv -- "$f" ruststeam.x86_64.rpm ;;
+            esac
+          done
+          ls -la
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish the continuous release
@@ -347,14 +361,14 @@ jobs:
 
           | File | For |
           | --- | --- |
-          | \`RustSteam-Setup-*.exe\` | Windows 10 / 11 installer |
-          | \`RustSteam-*-portable.zip\` | Windows, no installer |
-          | \`RustSteam-*-x86_64.AppImage\` | Any Linux distro, SteamOS, Bazzite |
-          | \`ruststeam_*_amd64.deb\` | Debian, Ubuntu, Mint, Pop!_OS |
-          | \`ruststeam-*.x86_64.rpm\` | Fedora, openSUSE |
-          | \`ruststeam-bin-*.pkg.tar.zst\` | Arch, CachyOS, EndeavourOS |
+          | \`RustSteam-Setup.exe\` | Windows 10 / 11 installer |
+          | \`RustSteam-portable.zip\` | Windows, no installer |
+          | \`RustSteam-x86_64.AppImage\` | Any Linux distro, SteamOS, Bazzite |
+          | \`ruststeam_amd64.deb\` | Debian, Ubuntu, Mint, Pop!_OS |
+          | \`ruststeam.x86_64.rpm\` | Fedora, openSUSE |
+          | \`ruststeam-bin-x86_64.pkg.tar.zst\` | Arch, CachyOS, EndeavourOS |
           | \`RustSteam-Linux-x86_64.tar.gz\` | Any Linux: unpack and run \`./ruststeam\` |
-          | \`RustSteam-*-x86_64.flatpak\` | Flatpak (experimental) |
+          | \`RustSteam-x86_64.flatpak\` | Flatpak (experimental) |
           NOTES
           sed -i 's/^          //' notes.md
           gh release create continuous release/* --target "$GITHUB_SHA" --prerelease --latest=false \
