@@ -138,7 +138,7 @@ impl StoreClient {
     pub fn new(country: &str, language: &str) -> Self {
         static HTTP: std::sync::LazyLock<reqwest::Client> = std::sync::LazyLock::new(|| {
             reqwest::Client::builder()
-                .user_agent(concat!("Aurora/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("RustSteam/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .expect("http client")
         });

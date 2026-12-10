@@ -25,9 +25,9 @@ fn icon() {
     println!("cargo:rerun-if-changed=../../assets/icon.ico");
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/icon.ico")
-        .set("ProductName", "Aurora")
-        .set("FileDescription", "Aurora")
-        .set("CompanyName", "Aurora")
+        .set("ProductName", "RustSteam")
+        .set("FileDescription", "RustSteam")
+        .set("CompanyName", "RustSteam")
         .set("LegalCopyright", "MIT License. Not affiliated with Valve.");
     if let Err(e) = res.compile() {
         println!("cargo:warning=icon not embedded: {e}");

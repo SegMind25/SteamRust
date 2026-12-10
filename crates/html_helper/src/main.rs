@@ -1,7 +1,7 @@
 //! On-demand interactive webview helper for `ISteamHTMLSurface::LoadURL`.
 //!
 //! - Linux: dynamically loads system `libwebkit2gtk-4.1.so.0` (or `4.0`) +
-//!   `libgtk-3.so.0` via `dlopen` so Aurora has zero hard WebKit/GTK link deps
+//!   `libgtk-3.so.0` via `dlopen` so RustSteam has zero hard WebKit/GTK link deps
 //!   and only loads WebKit when a game actually calls `LoadURL`.
 //! - Windows: uses the OS-built-in Edge WebView2 runtime via `wry` + `tao`.
 //!
@@ -52,7 +52,7 @@ struct Args {
 }
 
 fn parse_args() -> Args {
-    let mut title = "Aurora Sign In".to_string();
+    let mut title = "RustSteam Sign In".to_string();
     let mut width = 700;
     let mut height = 720;
     let mut initial_url = None;
@@ -324,7 +324,7 @@ mod linux {
 
     pub fn run(args: Args) {
         let Some(api) = load_api() else {
-            eprintln!("aurora-html-helper: WebKit2GTK / GTK3 not available");
+            eprintln!("ruststeam-html-helper: WebKit2GTK / GTK3 not available");
             emit("CLOSED");
             return;
         };
@@ -334,7 +334,7 @@ mod linux {
         let mut argc: c_int = 0;
         let mut argv: *mut *mut c_char = std::ptr::null_mut();
         if unsafe { (api.gtk_init_check)(&mut argc, &mut argv) } == 0 {
-            eprintln!("aurora-html-helper: gtk_init_check failed (no display?)");
+            eprintln!("ruststeam-html-helper: gtk_init_check failed (no display?)");
             emit("CLOSED");
             return;
         }
@@ -439,7 +439,7 @@ mod windows_webview {
         {
             Ok(w) => w,
             Err(e) => {
-                eprintln!("aurora-html-helper: window build failed: {e}");
+                eprintln!("ruststeam-html-helper: window build failed: {e}");
                 emit("CLOSED");
                 return;
             }
@@ -466,7 +466,7 @@ mod windows_webview {
         let webview = match builder.build(&window) {
             Ok(w) => w,
             Err(e) => {
-                eprintln!("aurora-html-helper: WebView2 build failed: {e}");
+                eprintln!("ruststeam-html-helper: WebView2 build failed: {e}");
                 emit("CLOSED");
                 return;
             }

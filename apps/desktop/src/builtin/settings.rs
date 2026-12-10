@@ -141,7 +141,7 @@ impl Settings {
 
 impl Extension for Settings {
     fn manifest(&self) -> Manifest {
-        Manifest { id: "settings", name: "Settings", author: "Aurora", description: "Appearance, plugins, account", core: true, ..Manifest::DEFAULT }
+        Manifest { id: "settings", name: "Settings", author: "RustSteam", description: "Appearance, plugins, account", core: true, ..Manifest::DEFAULT }
     }
 
     fn pages(&self) -> Vec<PageSpec> {
@@ -432,7 +432,7 @@ fn library(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, flags: &SharedFlags) {
         ui,
         t,
         t!("Steam-style profile page"),
-        t!("Use the new Steam-style profile layout instead of Aurora's classic profile view."),
+        t!("Use the new Steam-style profile layout instead of RustSteam's classic profile view."),
         &mut steam_profile_ui,
     );
     flags.lock().unwrap().steam_profile_ui = steam_profile_ui;
@@ -448,7 +448,7 @@ fn library(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, flags: &SharedFlags) {
     proton_version(ui, t);
 }
 
-/// Linux: pick which Proton Aurora runs Windows games with.
+/// Linux: pick which Proton RustSteam runs Windows games with.
 #[cfg(not(windows))]
 fn proton_version(ui: &mut Ui, t: &Theme) {
     let builds = client::proton_builds();
@@ -504,13 +504,13 @@ fn steam_download_settings(ui: &mut Ui, t: &Theme) {
             }
         }
     };
-    // Aurora's choice, put into Steam's settings before every game.
+    // RustSteam's choice, put into Steam's settings before every game.
     let mut dl = client::gameplay_downloads();
     switch(
         ui,
         t,
         t!("Allow downloads during gameplay"),
-        t!("Let Steam update other games and download shaders while you play. Off uses less memory while a game runs. Aurora sets this in Steam before every game."),
+        t!("Let Steam update other games and download shaders while you play. Off uses less memory while a game runs. RustSteam sets this in Steam before every game."),
         &mut dl,
     );
     if dl != client::gameplay_downloads() {
@@ -526,7 +526,7 @@ fn steam_download_settings(ui: &mut Ui, t: &Theme) {
         t!("Enable shader pre-caching"),
         t!("Download shaders already compiled for your GPU and driver, so games stutter less the first time you play."),
     );
-    // Linux: Aurora compiles before launch instead, and turns Steam's
+    // Linux: RustSteam compiles before launch instead, and turns Steam's
     // background processing off before every game while it does.
     #[cfg(not(windows))]
     {
@@ -626,7 +626,7 @@ fn appearance(
         ui,
         t,
         t!("Appearance"),
-        Some("Install and manage declarative theme packages (.zip / .aurora-theme)."),
+        Some("Install and manage declarative theme packages (.zip / .ruststeam-theme)."),
     );
 
     let (themes_dir, mut hot_reload, last_error, active_id, script_error, missing_bundled) = {
@@ -653,7 +653,7 @@ fn appearance(
             ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
             if w::button(ui, t, Some(icons::PACKAGE), "Install Theme…", w::Kind::Primary, w::Size::Md).clicked() {
                 if let Some(zip_path) = rfd::FileDialog::new()
-                    .add_filter("Aurora Theme", &["zip", "aurora-theme"])
+                    .add_filter("RustSteam Theme", &["zip", "ruststeam-theme"])
                     .pick_file()
                 {
                     match themes::install_zip(&zip_path, &themes_dir) {
@@ -715,7 +715,7 @@ fn appearance(
 
     ui.add_space(16.0);
 
-    // Default (Aurora) card
+    // Default (RustSteam) card
     let default_active = active_id.is_none();
     egui::Frame::new()
         .fill(t.surface)
@@ -731,12 +731,12 @@ fn appearance(
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.horizontal(|ui| {
-                        ui.label(w::text_semibold("Default (Aurora)", 15.0, t.text));
+                        ui.label(w::text_semibold("Default (RustSteam)", 15.0, t.text));
                         if default_active {
                             ui.label(w::text_semibold(format!("{} Active", icons::CHECK), 12.0, t.play));
                         }
                     });
-                    ui.label(w::text("Aurora's built-in default interface and layout.", 12.5, t.text_dim));
+                    ui.label(w::text("RustSteam's built-in default interface and layout.", 12.5, t.text_dim));
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if !default_active && w::button(ui, t, Some(icons::CHECK), "Activate", w::Kind::Secondary, w::Size::Sm).clicked() {
@@ -763,7 +763,7 @@ fn appearance(
             t,
             icons::PALETTE,
             "No themes installed yet",
-            "Click \"Install Theme…\" above to install a .zip or .aurora-theme package.",
+            "Click \"Install Theme…\" above to install a .zip or .ruststeam-theme package.",
         );
     } else {
         let mut uninstall_id: Option<String> = None;
@@ -1050,7 +1050,7 @@ fn interface(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, flags: &SharedFlags, handler
             });
             ui.add_space(8.0);
         };
-        row(ui, t!("Close to tray"), t!("Keep Aurora running in the system tray when you close the window."), &mut f.close_to_tray);
+        row(ui, t!("Close to tray"), t!("Keep RustSteam running in the system tray when you close the window."), &mut f.close_to_tray);
         row(ui, t!("Ask which account to use"), t!("Show the account picker at startup instead of signing in automatically."), &mut f.ask_account);
     });
     *flags.lock().unwrap() = f;
@@ -1060,14 +1060,14 @@ fn interface(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, flags: &SharedFlags, handler
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.vertical(|ui| {
-                ui.label(w::text_semibold(t!("Open steam:// links with Aurora"), 14.5, t.text));
+                ui.label(w::text_semibold(t!("Open steam:// links with RustSteam"), 14.5, t.text));
                 ui.add(egui::Label::new(w::text(t!("Store buttons, desktop shortcuts and links like steam://rungameid/570 will open here. Turning it off gives them back to the official Steam client."), 12.5, t.text_dim)).wrap());
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.add(toggle(&mut on)).changed() {
                     let r = if on { crate::links::register() } else { crate::links::unregister() };
                     match r {
-                        Ok(()) => ctx.toast(if on { t!("steam:// links now open in Aurora") } else { t!("steam:// links handed back") }),
+                        Ok(()) => ctx.toast(if on { t!("steam:// links now open in RustSteam") } else { t!("steam:// links handed back") }),
                         Err(e) => ctx.toast(e),
                     }
                     *handler = None;
@@ -1217,7 +1217,7 @@ fn about(ui: &mut Ui, t: &Theme) {
         ui.horizontal(|ui| {
             w::logo(ui, t, 40.0);
             ui.vertical(|ui| {
-                ui.label(w::text_bold(format!("Aurora {}", env!("CARGO_PKG_VERSION")), 18.0, t.text));
+                ui.label(w::text_bold(format!("RustSteam {}", env!("CARGO_PKG_VERSION")), 18.0, t.text));
                 ui.label(w::text(t!("A native Steam client written in Rust."), 13.5, t.text_dim));
             });
         });

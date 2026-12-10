@@ -42,7 +42,7 @@ impl Extension for Community {
         Manifest {
             id: "community",
             name: "Community",
-            author: "Aurora",
+            author: "RustSteam",
             description: "Friends and chat",
             core: true,
             ..Manifest::DEFAULT
@@ -296,7 +296,7 @@ pub(super) fn chat_attachment_menu(ui: &mut Ui, t: &Theme, client: &impl Sender,
             let name = path.file_name().unwrap_or_default().to_string_lossy();
             t!("Send {name} to this chat?", name = name)
         }
-        ChatAttachment::LastScreenshot => t!("Send your most recent local Steam or Aurora screenshot to this chat?").to_string(),
+        ChatAttachment::LastScreenshot => t!("Send your most recent local Steam or RustSteam screenshot to this chat?").to_string(),
         ChatAttachment::TradeOfferUrl => t!("Share your Steam trade offer URL with this chat?").to_string(),
     };
     let mut send = false;

@@ -382,7 +382,7 @@ fn prepare_parent_under_root(base: &Path, segs: &[String]) -> Result<PathBuf, St
 }
 
 fn cloud_temp(parent: &Path) -> std::io::Result<tempfile::NamedTempFile> {
-    tempfile::Builder::new().prefix(".aurora-").suffix(".sircloud").tempfile_in(parent)
+    tempfile::Builder::new().prefix(".ruststeam-").suffix(".sircloud").tempfile_in(parent)
 }
 
 /// Steam's spelling of root names in cloud file names.
@@ -817,7 +817,7 @@ pub async fn delete(conn: &Connection, t: &Target, names: &[String]) -> Result<V
     if names.is_empty() {
         return Ok(Vec::new());
     }
-    let machine = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Aurora".into());
+    let machine = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "RustSteam".into());
     let batch: CCloudBeginAppUploadBatchResponse = conn
         .call(
             "Cloud.BeginAppUploadBatch#1",
@@ -864,7 +864,7 @@ fn finish_batch<T>(done: Vec<T>, mut errors: Vec<String>, completion: Result<(),
 
 /// Send changed files up in one batch. Returns (name, sha) of each sent file.
 async fn upload(conn: &Connection, t: &Target, files: &[(String, PathBuf, String)]) -> Result<Vec<(String, String)>, String> {
-    let machine = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Aurora".into());
+    let machine = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "RustSteam".into());
     let batch: CCloudBeginAppUploadBatchResponse = conn
         .call(
             "Cloud.BeginAppUploadBatch#1",

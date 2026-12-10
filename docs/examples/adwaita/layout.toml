@@ -1,4 +1,4 @@
-# AdwSteamGtk-inspired chrome around Aurora's unchanged default library.
+# AdwSteamGtk-inspired chrome around RustSteam's unchanged default library.
 # There are deliberately NO [[library]] nodes or replacement content shelves.
 
 [[shell]]
@@ -104,7 +104,7 @@ items = [
     { label = "Maximize / Restore", action = "window:maximize" },
     "separator",
     { label = "Switch Account…", action = "logout" },
-    { label = "Quit Aurora", icon = "power", action = "exit" },
+    { label = "Quit RustSteam", icon = "power", action = "exit" },
 ]
 
 [[shell.children.children]]

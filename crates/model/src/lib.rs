@@ -2142,7 +2142,7 @@ pub struct ChatMessage {
     pub text: String,
     /// Unix seconds.
     pub time: u64,
-    /// A game invite (Steam's `[gameinvite]`, or an older Aurora
+    /// A game invite (Steam's `[gameinvite]`, or an older RustSteam
     /// "steam://run" link), shown as a card with a Join button.
     #[serde(default)]
     pub invite: Option<GameInvite>,
@@ -2893,7 +2893,7 @@ pub mod chat {
             push_media_classified(&mut media, &href, Some(label), false);
         }
         let text = out.trim().to_string();
-        // Aurora's invites: "Play X with me! steam://run/123//+args".
+        // RustSteam's invites: "Play X with me! steam://run/123//+args".
         if invite.is_none() {
             invite = link_invite(&text);
         }
@@ -3237,7 +3237,7 @@ mod trade_url_tests {
     }
 }
 
-/// Entry in Aurora's Game Servers browser (master server, Favorites, History, LAN, Friends).
+/// Entry in RustSteam's Game Servers browser (master server, Favorites, History, LAN, Friends).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GameServerEntry {
     pub addr: String,

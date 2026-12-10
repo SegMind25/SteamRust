@@ -1,6 +1,6 @@
 //! Starting installed games through the user's windowless Steam host by default.
 //! The official client remains available for compatibility. When Steam is
-//! unavailable, compatible games can still use Aurora's steamclient or start
+//! unavailable, compatible games can still use RustSteam's steamclient or start
 //! without Steam features.
 
 use model::{AppId, OwnedApp};
@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LaunchMode {
-    /// Steam features come from Aurora's own steamclient.
-    Aurora,
+    /// Steam features come from RustSteam's own steamclient.
+    RustSteam,
     /// Runs through the official Steam client. `anti_cheat` names the reason.
     OfficialSteam { anti_cheat: String },
     /// Runs on a headless instance of the user's own Steam engine.
@@ -22,8 +22,8 @@ pub enum LaunchMode {
 }
 
 impl LaunchMode {
-    /// Keep Aurora's Cloud and Workshop sync for ordinary games on the host.
-    pub(crate) fn uses_aurora_sync(&self) -> bool {
+    /// Keep RustSteam's Cloud and Workshop sync for ordinary games on the host.
+    pub(crate) fn uses_ruststeam_sync(&self) -> bool {
         !matches!(self, Self::OfficialSteam { .. } | Self::HeadlessHost { steam_drm: true })
     }
 }
@@ -59,18 +59,18 @@ pub(crate) fn mode_with_host(app: &OwnedApp, install_dir: &Path, controller: u8,
         // layout is needed, or whenever Steam DRM or anti-cheat requires Valve's
         // engine (those launches use our external OS virtual gamepad instead).
         // For non-DRM, non-anti-cheat Windows/Proton games that actively need
-        // Steam Input translation or custom bindings, route to Aurora's
+        // Steam Input translation or custom bindings, route to RustSteam's
         // steamclient so ISteamInput + layouts + XInput SHM run natively.
-        if !steam_drm && ac.is_none() && needs_aurora_input_route(app.app_id, controller) {
+        if !steam_drm && ac.is_none() && needs_ruststeam_input_route(app.app_id, controller) {
             #[cfg(windows)]
-            if windows_mode(app, install_dir) == LaunchMode::Aurora {
-                return LaunchMode::Aurora;
+            if windows_mode(app, install_dir) == LaunchMode::RustSteam {
+                return LaunchMode::RustSteam;
             }
             #[cfg(not(windows))]
             if let Ok(p) = linux::plan(app, install_dir)
                 && linux::client_dll(&p, install_dir).is_some()
             {
-                return LaunchMode::Aurora;
+                return LaunchMode::RustSteam;
             }
         }
         return LaunchMode::HeadlessHost { steam_drm };
@@ -84,7 +84,7 @@ pub(crate) fn mode_with_host(app: &OwnedApp, install_dir: &Path, controller: u8,
             return LaunchMode::OfficialSteam { anti_cheat: "Steam for Linux".into() };
         }
         return match linux::plan(app, install_dir) {
-            Ok(p) if linux::client_dll(&p, install_dir).is_some() => LaunchMode::Aurora,
+            Ok(p) if linux::client_dll(&p, install_dir).is_some() => LaunchMode::RustSteam,
             Ok(p) => LaunchMode::NoSteam { reason: p.describe() },
             Err(_) => LaunchMode::OfficialSteam { anti_cheat: "Steam for Linux".into() },
         };
@@ -95,7 +95,7 @@ pub(crate) fn mode_with_host(app: &OwnedApp, install_dir: &Path, controller: u8,
 
 /// Whether this launch actively needs controller translation / Steam Input
 /// (non-Xbox enabled pad connected, custom layout chosen, or per-game Enable).
-pub(crate) fn needs_aurora_input_route(app_id: AppId, controller: u8) -> bool {
+pub(crate) fn needs_ruststeam_input_route(app_id: AppId, controller: u8) -> bool {
     let eff = crate::pads::effective_controller_override(app_id, controller);
     let families = crate::pads::settings().families;
     let has_custom = crate::input_config::app_binding(app_id) != crate::input_config::BindingChoice::Auto;
@@ -116,7 +116,7 @@ fn windows_mode(app: &OwnedApp, install_dir: &Path) -> LaunchMode {
         Some(is64) => {
             if steamclient_dll(is64).is_none() {
                 return LaunchMode::NoSteam {
-                    reason: if is64 { "steamclient.dll not found next to Aurora" } else { "steamclient32.dll (for 32-bit games) not found next to Aurora" }.into(),
+                    reason: if is64 { "steamclient.dll not found next to RustSteam" } else { "steamclient32.dll (for 32-bit games) not found next to RustSteam" }.into(),
                 };
             }
         }
@@ -124,11 +124,11 @@ fn windows_mode(app: &OwnedApp, install_dir: &Path) -> LaunchMode {
         // swap_begin_both registers both 64-bit and 32-bit DLLs in the registry.
         None => {
             if steamclient_dll(true).is_none() && steamclient_dll(false).is_none() {
-                return LaunchMode::NoSteam { reason: "steamclient.dll not found next to Aurora".into() };
+                return LaunchMode::NoSteam { reason: "steamclient.dll not found next to RustSteam".into() };
             }
         }
     }
-    LaunchMode::Aurora
+    LaunchMode::RustSteam
 }
 
 /// What [`mode_cached`] remembers.
@@ -513,7 +513,7 @@ pub(crate) fn steam_input_env_vars(
     env
 }
 
-/// Pass Aurora's SDL3 controller mappings (`SDL_GAMECONTROLLERCONFIG`) and,
+/// Pass RustSteam's SDL3 controller mappings (`SDL_GAMECONTROLLERCONFIG`) and,
 /// when an external OS virtual Xbox 360 pad is translating non-Xbox controllers,
 /// suppress raw physical non-Xbox VID:PIDs in SDL games (`SDL_GAMECONTROLLER_IGNORE_DEVICES`)
 /// to prevent double input without any DLL injection.
@@ -564,7 +564,7 @@ pub fn spawn_with_steamclient(app: &OwnedApp, install_dir: &Path, args: &LaunchA
         .env("SteamAppUser", account)
         .env("SteamUser", account);
     if !overlay_on {
-        cmd.env("AURORA_DISABLE_OVERLAY", "1");
+        cmd.env("RUSTSTEAM_DISABLE_OVERLAY", "1");
     }
     apply_hotkey_env(&mut cmd);
     let ctrl_override = crate::pads::effective_controller_override(app.app_id, args.controller);
@@ -1049,7 +1049,7 @@ struct Swap {
 static SWAP: Mutex<Option<Swap>> = Mutex::new(None);
 
 /// Point steam_api at our 64-bit and/or 32-bit DLLs for one launch so a 32-bit
-/// launcher spawning a 64-bit game (or vice versa) still loads Aurora's DLL.
+/// launcher spawning a 64-bit game (or vice versa) still loads RustSteam's DLL.
 /// Any partial registry writes are rolled back if a subsequent write fails.
 pub fn swap_begin_both(token: &str, dll64: Option<&Path>, dll32: Option<&Path>, account_id: u32) -> Result<(), String> {
     // Linux: Proton's own prefix registry already points at the DLL.
@@ -1265,7 +1265,7 @@ fn wait_until(limit: Duration, f: impl FnMut() -> bool) -> bool {
 
 /// Run a game through the official client (started with `-silent` if it
 /// isn't running) and block until the game closes. `started` is called once
-/// Steam reports the game running. `steam_id` is the Aurora account:
+/// Steam reports the game running. `steam_id` is the RustSteam account:
 /// Steam signs in to it by itself when it remembers it. With `offline`,
 /// Steam starts in its own offline mode (if it isn't running already).
 /// Errors are for the player to read.
@@ -1423,7 +1423,7 @@ pub fn set_steam_setting(s: SteamSetting, on: bool) -> Result<(), String> {
 }
 
 /// The player's choice for Steam's "Allow downloads during gameplay", which
-/// Aurora applies before each game (off by default: with it on, Valve's
+/// RustSteam applies before each game (off by default: with it on, Valve's
 /// engine keeps starting and suspending updates and shader downloads while
 /// the game runs, a few hundred MB on the headless host).
 static GAMEPLAY_DOWNLOADS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1438,8 +1438,8 @@ pub fn gameplay_downloads() -> bool {
 }
 
 /// Before each game starts: put Steam's download and shader settings the way
-/// the player chose them in Aurora. Downloads during gameplay as chosen;
-/// Steam's background shader processing off while Aurora compiles
+/// the player chose them in RustSteam. Downloads during gameplay as chosen;
+/// Steam's background shader processing off while RustSteam compiles
 /// shaders before launch (so the engine doesn't do the same work again while
 /// the game runs). Shader pre-caching (the downloads) is left as it is.
 /// Skipped while Steam is running, since it would overwrite the file.
@@ -1463,7 +1463,7 @@ pub fn apply_steam_prefs() {
     let extra = local::extra_libraries();
     if !extra.is_empty() {
         match local::sync_steam_library_folders(&root, &extra) {
-            Ok(true) => tracing::info!("synced Aurora library folders into Steam's libraryfolders.vdf"),
+            Ok(true) => tracing::info!("synced RustSteam library folders into Steam's libraryfolders.vdf"),
             Ok(false) => {}
             Err(e) => tracing::warn!("couldn't sync Steam's libraryfolders.vdf: {e}"),
         }
@@ -1594,12 +1594,12 @@ pub(crate) fn run_through_host_cancellable(
     // don't see us in-game (CUserFriends::SetPersonaState, friendsuihelpers).
     cmd.arg("serve").arg(&root).args(["-noassert", "-nocrashdialog", "-nocrashmonitor", "-nofriendsui"]);
     cmd.stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
-    let disable_profile_forwarding = std::env::var_os("AURORA_STEAMHOST_PROFILE_FORWARDING").is_some_and(|value| value == "0");
+    let disable_profile_forwarding = std::env::var_os("RUSTSTEAM_STEAMHOST_PROFILE_FORWARDING").is_some_and(|value| value == "0");
     let forward_profiles = cfg!(all(windows, target_arch = "x86_64")) && app_overlay_enabled(app.app_id) && !disable_profile_forwarding;
     if disable_profile_forwarding {
         tracing::info!("steamhost profile forwarding disabled for this launch");
     }
-    cmd.env("AURORA_STEAMHOST_PROFILE_FORWARDING", if forward_profiles { "1" } else { "0" });
+    cmd.env("RUSTSTEAM_STEAMHOST_PROFILE_FORWARDING", if forward_profiles { "1" } else { "0" });
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -1607,7 +1607,7 @@ pub(crate) fn run_through_host_cancellable(
     }
     let counted = HostCount::acquire()?;
     // Make sure Steam's libraryfolders.vdf points to the active mount point for
-    // Aurora's libraries and this game's library before steamhost starts, so
+    // RustSteam's libraries and this game's library before steamhost starts, so
     // Valve's engine loads app manifests and Workshop content (appworkshop_*.acf).
     if !official_steam_open() {
         let mut libs = local::extra_libraries();
@@ -1646,7 +1646,7 @@ pub(crate) fn run_through_host_cancellable(
 
     // Credentials over the pipe, which we hold open to keep the host alive.
     // Then our status: the host's session is the one friends see playing, so
-    // it shows the status picked in Aurora (Invisible stays invisible).
+    // it shows the status picked in RustSteam (Invisible stays invisible).
     let mut stdin = host.stdin.take().ok_or("host stdin unavailable")?;
     stdin.write_all(format!("{account}\n{token}\n{steam_id}\n{}\n", persona.as_u32()).as_bytes()).map_err(|e| format!("couldn't send credentials to the host: {e}"))?;
     stdin.flush().ok();
@@ -1691,7 +1691,7 @@ pub(crate) fn run_through_host_cancellable(
         return Err(if why.starts_with("Steam is running") {
             "Close the official Steam first: only one Steam can run at a time.".into()
         } else {
-            format!("the headless Steam host didn't sign in ({why}). Check that this account is signed in to Aurora, then press Play again.")
+            format!("the headless Steam host didn't sign in ({why}). Check that this account is signed in to RustSteam, then press Play again.")
         });
     }
     // Windows: steam_api finds Steam through this registry entry; point it at
@@ -1817,10 +1817,10 @@ pub fn set_overlay_hotkeys(overlay_mods: u8, overlay_vk: u32, shot_mods: u8, sho
 
 fn apply_hotkey_env(cmd: &mut Command) {
     if let Some(v) = OVERLAY_HOTKEY_ENV.lock().unwrap().as_deref() {
-        cmd.env("AURORA_OVERLAY_HOTKEY", v);
+        cmd.env("RUSTSTEAM_OVERLAY_HOTKEY", v);
     }
     if let Some(v) = SCREENSHOT_HOTKEY_ENV.lock().unwrap().as_deref() {
-        cmd.env("AURORA_SCREENSHOT_KEY", v);
+        cmd.env("RUSTSTEAM_SCREENSHOT_KEY", v);
     }
 }
 
@@ -1833,7 +1833,7 @@ fn vk_overlay_lib() -> Option<PathBuf> {
     let dir = exe.parent()?;
     for candidate_dir in [Some(dir), dir.parent()] {
         let Some(d) = candidate_dir else { continue };
-        let lib = d.join("libVkLayer_aurora_overlay.so");
+        let lib = d.join("libVkLayer_ruststeam_overlay.so");
         if lib.is_file() {
             return Some(std::fs::canonicalize(&lib).unwrap_or(lib));
         }
@@ -1898,14 +1898,14 @@ fn contains_subslice(hay: &[u8], needle: &[u8]) -> bool {
 
 #[cfg(target_os = "linux")]
 fn html_shim_lib() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("AURORA_HTML_SHIM_LIB").filter(|s| !s.is_empty()).map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = std::env::var_os("RUSTSTEAM_HTML_SHIM_LIB").filter(|s| !s.is_empty()).map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(std::fs::canonicalize(&p).unwrap_or(p));
     }
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     for candidate_dir in [Some(dir), dir.parent()] {
         let Some(d) = candidate_dir else { continue };
-        let lib = d.join("libaurora_htmlsurface.so");
+        let lib = d.join("libruststeam_htmlsurface.so");
         if lib.is_file() {
             return Some(std::fs::canonicalize(&lib).unwrap_or(lib));
         }
@@ -1929,7 +1929,7 @@ fn apply_html_shim_env_with(cmd: &mut Command, lib: &Path) {
 
 #[cfg(target_os = "linux")]
 fn apply_html_shim_env(cmd: &mut Command, app: &OwnedApp, install_dir: &Path) {
-    match std::env::var("AURORA_HTML_SHIM").as_deref() {
+    match std::env::var("RUSTSTEAM_HTML_SHIM").as_deref() {
         Ok("0") => return,
         Ok("1") => {}
         _ => {
@@ -1939,7 +1939,7 @@ fn apply_html_shim_env(cmd: &mut Command, app: &OwnedApp, install_dir: &Path) {
         }
     }
     let Some(lib) = html_shim_lib() else {
-        tracing::warn!("headless ISteamHTMLSurface shim unavailable: libaurora_htmlsurface.so not found beside aurora executable");
+        tracing::warn!("headless ISteamHTMLSurface shim unavailable: libruststeam_htmlsurface.so not found beside ruststeam executable");
         return;
     };
     apply_html_shim_env_with(cmd, &lib);
@@ -1953,9 +1953,9 @@ fn vk_layer_manifest_dir() -> PathBuf {
     if let Some(home) = std::env::var_os("HOME").filter(|s| !s.is_empty()) {
         return PathBuf::from(home).join(".local").join("share").join("vulkan").join("implicit_layer.d");
     }
-    directories::ProjectDirs::from("", "", "aurora")
+    directories::ProjectDirs::from("", "", "ruststeam")
         .map(|p| p.cache_dir().join("vk_layer"))
-        .unwrap_or_else(|| std::env::temp_dir().join("aurora-vk-layer"))
+        .unwrap_or_else(|| std::env::temp_dir().join("ruststeam-vk-layer"))
 }
 
 #[cfg(target_os = "linux")]
@@ -1963,23 +1963,23 @@ fn write_vk_layer_manifest_in(dir: &Path, lib_path: &Path) -> Option<PathBuf> {
     let canon_lib = std::fs::canonicalize(lib_path).unwrap_or_else(|_| lib_path.to_path_buf());
     std::fs::create_dir_all(dir).ok()?;
     let canon_dir = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
-    let manifest_path = canon_dir.join("VkLayer_aurora_overlay.json");
+    let manifest_path = canon_dir.join("VkLayer_ruststeam_overlay.json");
     let lib_str = serde_json::to_string(&canon_lib.to_string_lossy()).ok()?;
     let json = format!(
         r#"{{
   "file_format_version": "1.1.2",
   "layer": {{
-    "name": "VK_LAYER_AURORA_overlay",
+    "name": "VK_LAYER_RUSTSTEAM_overlay",
     "type": "GLOBAL",
     "library_path": {lib_str},
     "api_version": "1.3.0",
     "implementation_version": "1",
-    "description": "Aurora in-game Vulkan overlay",
+    "description": "RustSteam in-game Vulkan overlay",
     "enable_environment": {{
-      "AURORA_VK_OVERLAY": "1"
+      "RUSTSTEAM_VK_OVERLAY": "1"
     }},
     "disable_environment": {{
-      "DISABLE_AURORA_OVERLAY": "1"
+      "DISABLE_RUSTSTEAM_OVERLAY": "1"
     }}
   }}
 }}
@@ -1997,9 +1997,9 @@ fn write_vk_layer_manifest(lib_path: &Path) -> Option<PathBuf> {
     if let Some(dir) = write_vk_layer_manifest_in(&primary, lib_path) {
         return Some(dir);
     }
-    let fallback = directories::ProjectDirs::from("", "", "aurora")
+    let fallback = directories::ProjectDirs::from("", "", "ruststeam")
         .map(|p| p.cache_dir().join("vk_layer"))
-        .unwrap_or_else(|| std::env::temp_dir().join("aurora-vk-layer"));
+        .unwrap_or_else(|| std::env::temp_dir().join("ruststeam-vk-layer"));
     write_vk_layer_manifest_in(&fallback, lib_path)
 }
 
@@ -2047,9 +2047,9 @@ fn apply_vk_overlay_env_with(cmd: &mut Command, port: u16, token: &str, lib: &Pa
 
     tracing::info!("enabling Linux Vulkan overlay layer ({})", canon_lib.display());
     cmd.env("VK_ADD_IMPLICIT_LAYER_PATH", vk_layers)
-        .env("AURORA_VK_OVERLAY", "1")
-        .env("AURORA_OVERLAY_PORT", port.to_string())
-        .env("AURORA_OVERLAY_TOKEN", token);
+        .env("RUSTSTEAM_VK_OVERLAY", "1")
+        .env("RUSTSTEAM_OVERLAY_PORT", port.to_string())
+        .env("RUSTSTEAM_OVERLAY_TOKEN", token);
     if !pv_ro.is_empty() {
         cmd.env("PRESSURE_VESSEL_FILESYSTEMS_RO", pv_ro);
     }
@@ -2059,18 +2059,18 @@ fn apply_vk_overlay_env_with(cmd: &mut Command, port: u16, token: &str, lib: &Pa
 #[cfg(target_os = "linux")]
 fn apply_vk_overlay_env(cmd: &mut Command, overlay: Option<(u16, &str)>, enabled: bool) {
     if !enabled {
-        cmd.env("DISABLE_AURORA_OVERLAY", "1")
-            .env("AURORA_DISABLE_OVERLAY", "1")
-            .env_remove("AURORA_VK_OVERLAY");
+        cmd.env("DISABLE_RUSTSTEAM_OVERLAY", "1")
+            .env("RUSTSTEAM_DISABLE_OVERLAY", "1")
+            .env_remove("RUSTSTEAM_VK_OVERLAY");
         return;
     }
     let Some((port, token)) = overlay else { return };
     let Some(lib) = vk_overlay_lib() else {
-        tracing::warn!("Linux Vulkan overlay unavailable: libVkLayer_aurora_overlay.so not found beside aurora executable");
+        tracing::warn!("Linux Vulkan overlay unavailable: libVkLayer_ruststeam_overlay.so not found beside ruststeam executable");
         return;
     };
     let Some(manifest_dir) = write_vk_layer_manifest(&lib) else {
-        tracing::warn!("Linux Vulkan overlay unavailable: could not write VkLayer_aurora_overlay.json");
+        tracing::warn!("Linux Vulkan overlay unavailable: could not write VkLayer_ruststeam_overlay.json");
         return;
     };
     apply_vk_overlay_env_with(cmd, port, token, &lib, &manifest_dir);
@@ -2251,7 +2251,7 @@ struct LoginChanges {
     /// `config.vdf` `AlwaysShowUserChooser`.
     chooser: Option<(String, String)>,
     /// `loginusers.vdf` `WantsOfflineMode` / `SkipOfflineModeWarning` for a
-    /// game started while Aurora is offline: (key, steam id, before, ours).
+    /// game started while RustSteam is offline: (key, steam id, before, ours).
     #[serde(default)]
     offline: Vec<(String, String, String, String)>,
 }
@@ -2525,7 +2525,7 @@ pub(crate) fn needs_anti_cheat_warning(app: &OwnedApp, install_dir: &Path, mode:
 }
 
 /// Linux: a Proton/compat tool (its internal name) the player chose in
-/// Aurora to run Windows games with, instead of Steam's pick.
+/// RustSteam to run Windows games with, instead of Steam's pick.
 static PROTON_OVERRIDE: Mutex<Option<String>> = Mutex::new(None);
 
 /// Force a specific Proton for every Proton launch; `None`/empty = automatic.
@@ -2657,7 +2657,7 @@ fn prefix_knows_client(app: &OwnedApp, install_dir: &Path) -> bool {
     user_reg.and_then(|p| std::fs::read_to_string(p).ok()).is_some_and(|r| r.contains("\"SteamClientDll64\""))
 }
 
-/// Before the first launch of an Aurora Proton game in a new prefix: run
+/// Before the first launch of an RustSteam Proton game in a new prefix: run
 /// `cmd /c exit` there with the bridge on (about 15 s, Steam not needed),
 /// which creates the prefix and writes the registry entry. Without it that
 /// first launch would keep the bridge, which finds no Steam: no online, and
@@ -2793,7 +2793,7 @@ mod linux {
         let windows = windows.ok_or_else(|| format!("{} has no launch option for this system", app.name))?;
         let root = root.ok_or("Steam Play needs a Steam install for Proton")?;
         // The player's choice for this game wins, then their global choice in
-        // Aurora, then Steam's mapping, then the best installed Proton.
+        // RustSteam, then Steam's mapping, then the best installed Proton.
         let tool = own
             .or_else(|| super::proton_override().and_then(|name| compat::compat_tools(&root).into_iter().find(|t| t.name.eq_ignore_ascii_case(&name))))
             .or_else(|| compat::tool_for(&root, app.app_id))
@@ -2816,18 +2816,18 @@ mod linux {
 
     /// Pick the compatdata ID and folder for a non-Steam Windows game:
     /// if imported from Steam (`steam_app_id`), prefer Steam's prefix
-    /// (`<steam_root>/steamapps/compatdata/<steam_app_id>`) unless Aurora
+    /// (`<steam_root>/steamapps/compatdata/<steam_app_id>`) unless RustSteam
     /// already created its own legacy FNV-1a prefix and Steam's does not exist.
-    pub fn resolve_non_steam_compat(exe: &Path, steam_root: &Path, aurora_data_dir: &Path, steam_app_id: Option<u32>) -> (u32, PathBuf) {
+    pub fn resolve_non_steam_compat(exe: &Path, steam_root: &Path, ruststeam_data_dir: &Path, steam_app_id: Option<u32>) -> (u32, PathBuf) {
         let fnv_id = exe.to_string_lossy().bytes().fold(0x811c_9dc5u32, |h, b| (h ^ b as u32).wrapping_mul(0x0100_0193)) | 0x8000_0000;
-        let aurora_dir = aurora_data_dir.join("compatdata").join(fnv_id.to_string());
+        let ruststeam_dir = ruststeam_data_dir.join("compatdata").join(fnv_id.to_string());
         if let Some(sid) = steam_app_id.filter(|&id| id != 0) {
             let steam_dir = steam_root.join("steamapps").join("compatdata").join(sid.to_string());
-            if steam_dir.is_dir() || !aurora_dir.is_dir() {
+            if steam_dir.is_dir() || !ruststeam_dir.is_dir() {
                 return (sid, steam_dir);
             }
         }
-        (fnv_id, aurora_dir)
+        (fnv_id, ruststeam_dir)
     }
 
     /// The command for a non-Steam game (see `super::spawn_non_steam`).
@@ -2835,9 +2835,9 @@ mod linux {
         use std::os::unix::process::CommandExt;
         let mut cmd = if is_windows_program(exe) {
             let root = local::find_steam_root().ok_or("Windows games need a Steam install for Proton")?;
-            let aurora_data = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").ok_or("no data folder")?.data_dir().to_path_buf();
+            let ruststeam_data = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").ok_or("no data folder")?.data_dir().to_path_buf();
             let resolved_id = steam_app_id.filter(|&id| id != 0).or_else(|| local::shortcuts::app_id_for_exe(&root, None, exe));
-            let (id, data) = resolve_non_steam_compat(exe, &root, &aurora_data, resolved_id);
+            let (id, data) = resolve_non_steam_compat(exe, &root, &ruststeam_data, resolved_id);
             let tool = super::proton_override()
                 .and_then(|name| compat::compat_tools(&root).into_iter().find(|t| t.name.eq_ignore_ascii_case(&name)))
                 .or_else(|| compat::tool_for(&root, id))
@@ -3040,7 +3040,7 @@ mod linux {
             let id = app.app_id.to_string();
             let mut cmd = match &self.tool {
                 None => {
-                    // Installed before Aurora kept the files' executable flag
+                    // Installed before RustSteam kept the files' executable flag
                     // ("Permission denied"): fix it, like Steam would have set it.
                     make_executable(&exe);
                     let mut c = Command::new(&exe);
@@ -3591,7 +3591,7 @@ mod tests {
 
     #[test]
     fn defaults_to_headless_for_regular_and_anti_cheat_games() {
-        let dir = std::env::temp_dir().join(format!("aurora-headless-default-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-headless-default-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (executable, os) = if cfg!(windows) { ("game.exe", "windows") } else { ("game", "linux") };
         std::fs::write(dir.join(executable), b"").unwrap();
@@ -3616,7 +3616,7 @@ mod tests {
 
     #[test]
     fn anti_cheat_acknowledgement_is_per_game() {
-        let dir = std::env::temp_dir().join(format!("aurora-anti-cheat-warning-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-anti-cheat-warning-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut app = OwnedApp { app_id: 4_000_000_222, ..Default::default() };
         let host = LaunchMode::HeadlessHost { steam_drm: false };
@@ -3672,7 +3672,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn finds_steam_html_surface_across_chunk_boundary_and_sets_ld_preload() {
-        let dir = std::env::temp_dir().join(format!("aurora-html-shim-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-html-shim-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let needle = b"STEAMHTMLSURFACE_INTERFACE_VERSION_005";
 
@@ -3689,7 +3689,7 @@ mod tests {
         assert!(!uses_steam_html_surface(&plain));
         assert!(!uses_steam_html_surface(&dir.join("missing.exe")));
 
-        let lib = dir.join("libaurora_htmlsurface.so");
+        let lib = dir.join("libruststeam_htmlsurface.so");
         std::fs::write(&lib, b"").unwrap();
         let mut cmd = Command::new("/bin/true");
         cmd.env("LD_PRELOAD", "/existing/lib.so");
@@ -3711,8 +3711,8 @@ mod tests {
     #[test]
     #[ignore = "requires Windows controller and Steam install fixtures"]
     fn windows_drm_controller_launch() {
-        let connected: bool = std::env::var("AURORA_TEST_CONNECTED_PAD").unwrap().parse().unwrap();
-        let dir = std::env::temp_dir().join(format!("aurora-controller-route-{}", std::process::id()));
+        let connected: bool = std::env::var("RUSTSTEAM_TEST_CONNECTED_PAD").unwrap().parse().unwrap();
+        let dir = std::env::temp_dir().join(format!("ruststeam-controller-route-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("game.exe"), pe_with_sections(&[".text", ".bind"])).unwrap();
         let app = OwnedApp {
@@ -3735,7 +3735,7 @@ mod tests {
     #[test]
     fn waits_for_game_outside_launcher_job() {
         // Simulate a game started before the launcher was assigned to its job.
-        let dir = std::env::temp_dir().join(format!("aurora-handoff-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-handoff-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let game_exe = dir.join("game.exe");
         let shell = std::env::var_os("ComSpec").unwrap();
@@ -3773,13 +3773,13 @@ mod tests {
 
     /// The real hand-off: Cities: Skylines' dowser leaves its group empty for
     /// a moment before the Paradox Launcher shows up in it. Needs the game
-    /// (`AURORA_TEST_DOWSER=<game folder>`) and a display; kills the launcher.
+    /// (`RUSTSTEAM_TEST_DOWSER=<game folder>`) and a display; kills the launcher.
     #[cfg(not(windows))]
     #[test]
     #[ignore]
     fn waits_through_a_launcher_hand_off() {
         use std::os::unix::process::CommandExt;
-        let Ok(game) = std::env::var("AURORA_TEST_DOWSER") else { return };
+        let Ok(game) = std::env::var("RUSTSTEAM_TEST_DOWSER") else { return };
         let mut c = Command::new(std::path::Path::new(&game).join("dowser"));
         c.current_dir(&game).process_group(0);
         let mut child = c.spawn().unwrap();
@@ -3858,26 +3858,26 @@ mod tests {
         let base = std::env::temp_dir().join(format!("sir-nonsteam-compat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let steam = base.join("steam");
-        let aurora = base.join("aurora");
+        let ruststeam = base.join("ruststeam");
         let exe = Path::new("/games/KH2FM.exe");
         let sid = 3_000_000_123u32;
 
         // Freshly imported from Steam (neither prefix exists yet): uses Steam's prefix.
-        let (id, path) = linux::resolve_non_steam_compat(exe, &steam, &aurora, Some(sid));
+        let (id, path) = linux::resolve_non_steam_compat(exe, &steam, &ruststeam, Some(sid));
         assert_eq!(id, sid);
         assert_eq!(path, steam.join("steamapps/compatdata").join(sid.to_string()));
 
-        // Existing Aurora prefix with no Steam prefix: preserves Aurora's prefix.
-        let (fnv_id, fnv_path) = linux::resolve_non_steam_compat(exe, &steam, &aurora, None);
+        // Existing RustSteam prefix with no Steam prefix: preserves RustSteam's prefix.
+        let (fnv_id, fnv_path) = linux::resolve_non_steam_compat(exe, &steam, &ruststeam, None);
         std::fs::create_dir_all(&fnv_path).unwrap();
-        let (id2, path2) = linux::resolve_non_steam_compat(exe, &steam, &aurora, Some(sid));
+        let (id2, path2) = linux::resolve_non_steam_compat(exe, &steam, &ruststeam, Some(sid));
         assert_eq!(id2, fnv_id);
         assert_eq!(path2, fnv_path);
 
         // Once Steam's prefix exists on disk, Steam's prefix wins.
         let steam_pfx = steam.join("steamapps/compatdata").join(sid.to_string());
         std::fs::create_dir_all(&steam_pfx).unwrap();
-        let (id3, path3) = linux::resolve_non_steam_compat(exe, &steam, &aurora, Some(sid));
+        let (id3, path3) = linux::resolve_non_steam_compat(exe, &steam, &ruststeam, Some(sid));
         assert_eq!(id3, sid);
         assert_eq!(path3, steam_pfx);
 
@@ -3910,12 +3910,12 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let game = dir.join("game.sh");
         let out = dir.join("out");
-        std::fs::write(&game, format!("#!/bin/sh\necho \"$AURORA_T $WRAPPED $*\" > '{}'\n", out.display())).unwrap();
+        std::fs::write(&game, format!("#!/bin/sh\necho \"$RUSTSTEAM_T $WRAPPED $*\" > '{}'\n", out.display())).unwrap();
         let wrapper = dir.join("wrap.sh");
         std::fs::write(&wrapper, "#!/bin/sh\nWRAPPED=yes exec \"$@\"\n").unwrap();
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let opts = format!("AURORA_T=on '{}' %command% -a \"b c\"", wrapper.display());
+        let opts = format!("RUSTSTEAM_T=on '{}' %command% -a \"b c\"", wrapper.display());
         let mut child = spawn_non_steam(&game.to_string_lossy(), &opts, None).unwrap().unwrap();
         assert!(child.wait().unwrap().success());
         assert_eq!(std::fs::read_to_string(&out).unwrap().trim(), "on yes -a b c");
@@ -4171,18 +4171,18 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn vk_overlay_manifest_and_pressure_vessel_env_preserve_existing() {
-        let root = std::env::temp_dir().join(format!("aurora-vk-env-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-vk-env-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let lib_dir = root.join("opt/aurora");
+        let lib_dir = root.join("opt/ruststeam");
         let manifest_dir = root.join("xdg/vulkan/implicit_layer.d");
         std::fs::create_dir_all(&lib_dir).unwrap();
-        let lib = lib_dir.join("libVkLayer_aurora_overlay.so");
+        let lib = lib_dir.join("libVkLayer_ruststeam_overlay.so");
         std::fs::write(&lib, b"elf").unwrap();
 
         let written_dir = write_vk_layer_manifest_in(&manifest_dir, &lib).unwrap();
-        let manifest_text = std::fs::read_to_string(written_dir.join("VkLayer_aurora_overlay.json")).unwrap();
-        assert!(manifest_text.contains("VK_LAYER_AURORA_overlay"));
-        assert!(manifest_text.contains("AURORA_VK_OVERLAY"));
+        let manifest_text = std::fs::read_to_string(written_dir.join("VkLayer_ruststeam_overlay.json")).unwrap();
+        assert!(manifest_text.contains("VK_LAYER_RUSTSTEAM_overlay"));
+        assert!(manifest_text.contains("RUSTSTEAM_VK_OVERLAY"));
         assert!(manifest_text.contains(&std::fs::canonicalize(&lib).unwrap().to_string_lossy().as_ref()));
 
         let mut cmd = Command::new("/bin/true");
@@ -4193,9 +4193,9 @@ mod tests {
         apply_vk_overlay_env_with(&mut cmd, 41234, "tok-xyz", &lib, &written_dir);
 
         let envs: std::collections::HashMap<_, _> = cmd.get_envs().filter_map(|(k, v)| Some((k.to_string_lossy().into_owned(), v?.to_string_lossy().into_owned()))).collect();
-        assert_eq!(envs.get("AURORA_VK_OVERLAY").map(String::as_str), Some("1"));
-        assert_eq!(envs.get("AURORA_OVERLAY_PORT").map(String::as_str), Some("41234"));
-        assert_eq!(envs.get("AURORA_OVERLAY_TOKEN").map(String::as_str), Some("tok-xyz"));
+        assert_eq!(envs.get("RUSTSTEAM_VK_OVERLAY").map(String::as_str), Some("1"));
+        assert_eq!(envs.get("RUSTSTEAM_OVERLAY_PORT").map(String::as_str), Some("41234"));
+        assert_eq!(envs.get("RUSTSTEAM_OVERLAY_TOKEN").map(String::as_str), Some("tok-xyz"));
 
         let layers = envs.get("VK_ADD_IMPLICIT_LAYER_PATH").unwrap();
         assert!(layers.starts_with("/user/layers:/other/layers:"));

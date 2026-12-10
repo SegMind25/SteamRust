@@ -1,16 +1,34 @@
 # Changelog
 
+## RustSteam (unreleased)
+
+RustSteam is a fork of [Aurora](https://github.com/mollie2999/Aurora)
+1.0.0-rc7. Entries below this one are Aurora's history (renamed).
+
+### Look and feel
+
+* **Pixel art everywhere:** new default **RustSteam** theme with a night-sky
+  palette and rust-orange accent, square corners, 2 px outlines, hard drop
+  shadows, square status dots and avatars, and the Pixelify Sans pixel font.
+* **New name and icon:** Aurora is now RustSteam, with a pixel-art gear and
+  steam icon.
+
+### Maintenance
+
+* GitHub Actions build every Linux and Windows package on each push, and
+  publish them to a release for `v*` tags.
+
 ## [1.0.0-rc7](https://github.com/mollie2999/Aurora/compare/v1.0.0-rc6...v1.0.0-rc7) (2026-11-29)
 
 ### New
 
 * **Chat image attachments, animated GIFs & windowless game overlay:** added an attachment menu in chat (images, latest screenshot, and trade offer links) with animated GIF playback, inline screenshot previews, overlay chat attachment support, and overlay support for windowless Steam games, along with stale overlay viewport, tray-exit window flash, and translation fixes. ([#132](https://github.com/mollie2999/Aurora/pull/132))
 * **Linux Steam Proton prefix reuse & launch options import:** reused Steam's `compatdata/<app_id>` Proton prefixes for imported non-Steam shortcuts, added **Import from Steam** for per-app launch options from `localconfig.vdf` (with case-insensitive `%command%` matching), and added **Show Proton prefix folder** actions with translations. ([#145](https://github.com/mollie2999/Aurora/pull/145))
-* **Aurora Square theme:** added the **Aurora Square** theme and respected `radius = 0` for window and widget corners. ([#143](https://github.com/mollie2999/Aurora/pull/143))
+* **RustSteam Square theme:** added the **RustSteam Square** theme and respected `radius = 0` for window and widget corners. ([#143](https://github.com/mollie2999/Aurora/pull/143))
 
 ### Fixes
 
-* **Headless `ISteamHTMLSurface` & interactive webview helper:** fixed per-version `ISteamClient` vtable slots (`SteamClient020`) in `html_shim` and added the on-demand `aurora-html-helper` interactive webview helper for games requiring interactive in-game HTML flows. ([#153](https://github.com/mollie2999/Aurora/pull/153))
+* **Headless `ISteamHTMLSurface` & interactive webview helper:** fixed per-version `ISteamClient` vtable slots (`SteamClient020`) in `html_shim` and added the on-demand `ruststeam-html-helper` interactive webview helper for games requiring interactive in-game HTML flows. ([#153](https://github.com/mollie2999/Aurora/pull/153))
 * **Headless host `LoggedInElsewhere` & in-game presence:** stopped sending duplicate CM `GamesPlayed` updates during `HeadlessHost` launches to prevent `LoggedInElsewhere` kicks, and updated `steamhost` (`-nofriendsui`, persona syncing, and clean logoff on exit) so friends reliably see your in-game status while respecting Invisible mode. ([#146](https://github.com/mollie2999/Aurora/pull/146), [#149](https://github.com/mollie2999/Aurora/pull/149))
 * **Depot & Workshop downloads:** fixed CDN server probing and stall timeouts, passed download concurrency through to Workshop downloads, and marked unflagged ELF, shebang, and Mach-O binaries executable on Unix. ([#147](https://github.com/mollie2999/Aurora/pull/147), [#148](https://github.com/mollie2999/Aurora/pull/148))
 * **FFmpeg video playback:** broke an FFmpeg audio pipe deadlock and batched AAC decoding for smoother playback. ([#142](https://github.com/mollie2999/Aurora/pull/142))
@@ -49,14 +67,14 @@
 
 * **Official Linux AppImage:** added a portable x86-64 `.AppImage` release asset with embedded Gear Lever / AppImageUpdate `.zsync` update metadata for SteamOS, Bazzite, and immutable distros. ([#92](https://github.com/mollie2999/Aurora/pull/92))
 * **Library collections:** added collapsible sidebar collections and a Steam-style collections manager for organizing your library. ([#98](https://github.com/mollie2999/Aurora/pull/98))
-* **Bundled default themes:** bundled the **Adwaita** and **Aurora Desktop** themes directly with Aurora. ([#99](https://github.com/mollie2999/Aurora/pull/99))
+* **Bundled default themes:** bundled the **Adwaita** and **RustSteam Desktop** themes directly with RustSteam. ([#99](https://github.com/mollie2999/Aurora/pull/99))
 * **Hide "What's new" shelf:** added a **Show What's new** toggle in Library settings (desktop and Big Picture) plus a shelf **Hide** action that hides the news shelf across default, custom-themed, and Big Picture views and stops fetching it. ([#97](https://github.com/mollie2999/Aurora/pull/97))
 
 ### Fixes
 
-* **Headless `ISteamHTMLSurface` compatibility:** added `libaurora_htmlsurface.so` (`html_shim`) and `steamclient` support so `ISteamHTMLSurface::CreateBrowser` completes cleanly under the headless Steam host, fixing startup hangs in games like Microsoft Flight Simulator (2020). ([#104](https://github.com/mollie2999/Aurora/pull/104))
+* **Headless `ISteamHTMLSurface` compatibility:** added `libruststeam_htmlsurface.so` (`html_shim`) and `steamclient` support so `ISteamHTMLSurface::CreateBrowser` completes cleanly under the headless Steam host, fixing startup hangs in games like Microsoft Flight Simulator (2020). ([#104](https://github.com/mollie2999/Aurora/pull/104))
 * **Play/Stop button state lag:** eliminated lag updating the Play/Stop button state when launching and exiting games. ([#94](https://github.com/mollie2999/Aurora/pull/94))
-* **Flatpak packaging:** bundled `steamhost`, `libVkLayer_aurora_overlay.so`, and `libaurora_htmlsurface.so` with Flatpak releases and switched X11 access to `--socket=fallback-x11`. ([#91](https://github.com/mollie2999/Aurora/pull/91), [#103](https://github.com/mollie2999/Aurora/pull/103))
+* **Flatpak packaging:** bundled `steamhost`, `libVkLayer_ruststeam_overlay.so`, and `libruststeam_htmlsurface.so` with Flatpak releases and switched X11 access to `--socket=fallback-x11`. ([#91](https://github.com/mollie2999/Aurora/pull/91), [#103](https://github.com/mollie2999/Aurora/pull/103))
 
 ### Security, reliability & performance
 
@@ -72,7 +90,7 @@
   * Added a four-tab slide-over **Quick Access** drawer (**System**, **Performance**, **Notifications**, **Friends**) accessible via `Guide + A`, `[` / `]`, or `F2`, plus an upgraded **Main Menu** with account/clock/battery header, running-game controls, and Power submenu. ([#85](https://github.com/mollie2999/Aurora/pull/85))
   * Added native controller-first **Profile** and **Edit Profile** pages (backgrounds, animated avatars and frames, badges, card collections, games, reviews, groups, comments, and privacy/theme settings). ([#85](https://github.com/mollie2999/Aurora/pull/85))
   * Added a shared **On-Screen Keyboard** (English/Cyrillic), a comprehensive per-game **Manage** screen (Steam Cloud sync and conflict resolution, Betas, DLC, integrity verification, move, and uninstall), **Storage** and **System** settings with Linux battery/backlight/audio controls, Downloads queue reordering and history, and updated French, Spanish, and Russian translations. ([#85](https://github.com/mollie2999/Aurora/pull/85))
-* **Controller Guide button:** pressing the Xbox, PlayStation, or other controller Guide button opens or restores fullscreen Big Picture while Aurora is signed in (including from the tray), while staying inactive when an Aurora-launched game is running and Aurora is unfocused. ([#83](https://github.com/mollie2999/Aurora/pull/83))
+* **Controller Guide button:** pressing the Xbox, PlayStation, or other controller Guide button opens or restores fullscreen Big Picture while RustSteam is signed in (including from the tray), while staying inactive when an RustSteam-launched game is running and RustSteam is unfocused. ([#83](https://github.com/mollie2999/Aurora/pull/83))
 * **Headless Steam host default:** installed Steam games now use the windowless Steam host by default when available, with a per-game warning before the first headless launch of an anti-cheat game replacing the experimental Library toggle. ([#82](https://github.com/mollie2999/Aurora/pull/82))
 
 ### Performance
@@ -83,10 +101,10 @@
 
 ### New
 
-* **Big Picture mode:** browse your library and the Store, watch trailers, install and launch games, manage downloads, and use Friends, chat, and settings in a fullscreen interface designed for controllers. Open it from the toolbar, the app menu, the Guide button while Aurora is focused, or `aurora --bigpicture`. ([Aurora port](https://github.com/mollie2999/Aurora/commit/8dd8a67), [focus and navigation](https://github.com/mollie2999/Aurora/commit/7a069b2), [artwork and trailers](https://github.com/mollie2999/Aurora/commit/78d433e))
+* **Big Picture mode:** browse your library and the Store, watch trailers, install and launch games, manage downloads, and use Friends, chat, and settings in a fullscreen interface designed for controllers. Open it from the toolbar, the app menu, the Guide button while RustSteam is focused, or `ruststeam --bigpicture`. ([RustSteam port](https://github.com/mollie2999/Aurora/commit/8dd8a67), [focus and navigation](https://github.com/mollie2999/Aurora/commit/7a069b2), [artwork and trailers](https://github.com/mollie2999/Aurora/commit/78d433e))
 * **Steam Input layouts:** choose a per-game template, browse Steam Community Layouts, and edit bindings in a visual editor. The in-game overlay adds a controller panel, and supported games can read active bindings through Steam Input. ([Layout editor and game integration](https://github.com/mollie2999/Aurora/commit/8364e9e), [community layout search](https://github.com/mollie2999/Aurora/commit/5b40a17))
 * **Wayland tray support:** Hide to Tray now removes the window from the compositor. Restoring it uses a Wayland activation token when available, and hiding releases UI resources. ([Tray changes](https://github.com/mollie2999/Aurora/commit/ad93260))
-* **Experimental Linux Flatpak:** Aurora now ships a standalone x86-64 bundle. For host Steam, Proton, and in-game overlay integration, use one of the native packages. ([Flatpak packaging](https://github.com/mollie2999/Aurora/commit/e381b26))
+* **Experimental Linux Flatpak:** RustSteam now ships a standalone x86-64 bundle. For host Steam, Proton, and in-game overlay integration, use one of the native packages. ([Flatpak packaging](https://github.com/mollie2999/Aurora/commit/e381b26))
 
 ### Fixes
 
@@ -118,18 +136,18 @@
 
 ### Fixes
 
-* **Windows installer & auto-updater:** replaced fragile PowerShell shortcut creation with native Win32 COM (`IShellLinkW` / `IPersistFile`), `SHGetKnownFolderPath`, `SHChangeNotify`, and `App Paths` registration so the Start Menu shortcut is always created and repaired on update; fixed the auto-updater launching two instances of Aurora after an update ([#67](https://github.com/mollie2999/Aurora/pull/67)).
+* **Windows installer & auto-updater:** replaced fragile PowerShell shortcut creation with native Win32 COM (`IShellLinkW` / `IPersistFile`), `SHGetKnownFolderPath`, `SHChangeNotify`, and `App Paths` registration so the Start Menu shortcut is always created and repaired on update; fixed the auto-updater launching two instances of RustSteam after an update ([#67](https://github.com/mollie2999/Aurora/pull/67)).
 * **Live Steam Broadcasts:** switched to a single FFmpeg process with decoupled audio playback, 30 fps frame pacing, and a loopback HLS auth manifest rewriter for Akamai `cdn_auth_url_parameters` ([#67](https://github.com/mollie2999/Aurora/pull/67)).
 * **Window chrome & Linux overlay:** added 12 px rounded corners for floating windows, removed the cramped top-bar back/forward arrows, added X11 focus-loss auto-ungrab to the Vulkan overlay, and fixed fail-closed Proton anti-cheat launch-option detection ([#67](https://github.com/mollie2999/Aurora/pull/67)).
-* **Packaging & icons:** restored the Arch package (`.pkg.tar.zst`), added a Fedora `.rpm`, added a release-notes download table, dropped the duplicate `SteamInRust-Setup` installer asset, and updated Linux and Windows icons to the Aurora logo ([#67](https://github.com/mollie2999/Aurora/pull/67)).
+* **Packaging & icons:** restored the Arch package (`.pkg.tar.zst`), added a Fedora `.rpm`, added a release-notes download table, dropped the duplicate `SteamInRust-Setup` installer asset, and updated Linux and Windows icons to the RustSteam logo ([#67](https://github.com/mollie2999/Aurora/pull/67)).
 
 ## [1.0.0-rc1](https://github.com/mollie2999/Aurora/compare/v0.9.2...v1.0.0-rc1) (2026-11-22)
 
-> **Release Candidate / Test Version:** Aurora `1.0.0-rc1` is a pre-1.0 test release to validate all new features across Linux and Windows before tagging `1.0.0`. The updater now supports SemVer prerelease ordering, so anyone on `1.0.0-rc1` will automatically be offered `1.0.0` when it ships. Please report any bugs with your `aurora.log` file from your settings folder!
+> **Release Candidate / Test Version:** RustSteam `1.0.0-rc1` is a pre-1.0 test release to validate all new features across Linux and Windows before tagging `1.0.0`. The updater now supports SemVer prerelease ordering, so anyone on `1.0.0-rc1` will automatically be offered `1.0.0` when it ships. Please report any bugs with your `ruststeam.log` file from your settings folder!
 
 ### Highlights & New Features
 
-* **Declarative Theme Engine, Native Adwaita & Steam Desktop Replica:** build and install custom `.aurora-theme` packages with box-model layouts, custom fonts/weight presets, and Rhai hooks — includes built-in **Native Adwaita** and **Steam Desktop Replica** themes, plus full authoring docs in `docs/THEMING.md` ([#56](https://github.com/mollie2999/Aurora/pull/56)).
+* **Declarative Theme Engine, Native Adwaita & Steam Desktop Replica:** build and install custom `.ruststeam-theme` packages with box-model layouts, custom fonts/weight presets, and Rhai hooks — includes built-in **Native Adwaita** and **Steam Desktop Replica** themes, plus full authoring docs in `docs/THEMING.md` ([#56](https://github.com/mollie2999/Aurora/pull/56)).
 * **Community Tab, Friends Activity Feed & Live Steam Broadcasts:** added the **Community** tab next to Library with **Friends activity** (status posting & filters), **Explore**, **Developers** news, and **Discussions** — plus native Linux **Steam Broadcasts** playback via `ffmpeg` + PulseAudio/PipeWire with audio, play/pause, mute/volume, `-10s`/`+10s` rewind, and a 30-second in-memory A/V DVR scrubber ([#62](https://github.com/mollie2999/Aurora/pull/62)).
 * **Complete Store, Search Bar, Discovery Queue & Points Shop:** restored the live Store search bar with autocomplete suggestions, merged the Store sub-bar into game pages, added the interactive **Discovery Queue** walkthrough, **Points Shop** with live Steam Points balance, Browse & Review filters, and fixed Wishlist drag-to-reorder ([#63](https://github.com/mollie2999/Aurora/pull/63)).
 * **In-Game Overlay Overhaul (Vulkan / Fullscreen + Features):** fixed the Linux Vulkan implicit layer for fullscreen DXVK/VKD3D games (including Helldivers 2) with swapchain texture replay, non-freezing X11 input shield, software cursor, and always-on Shift+Tab/Esc polling — plus **FPS counter HUD**, **F12 screenshots**, **persistent per-game notes**, and **in-game toasts** ([#57](https://github.com/mollie2999/Aurora/pull/57)).
@@ -137,7 +155,7 @@
 * **Move, Backup & Restore Games:** move installed games between Steam library folders and back up or restore game installations directly in Library Properties and Settings → Storage ([#60](https://github.com/mollie2999/Aurora/pull/60)).
 * **Native Profile Editing:** edit your Steam display name, real name, summary, custom URL, location, avatar, frame, background, favorite badge, theme, and privacy settings natively in-app ([#61](https://github.com/mollie2999/Aurora/pull/61)).
 * **Linux Polish (Dock Progress, CJK/Emoji Fonts & Native Notifications):** added Linux dock download progress (Unity/GNOME `LauncherEntry` D-Bus), system CJK & emoji fallback font discovery so non-Latin reviews/titles render cleanly, Steam Family desktop notification routing, and fixed the Library Stop button icon ([#59](https://github.com/mollie2999/Aurora/pull/59)).
-* **Persistent App Logs (`aurora.log`):** mirrors app logs to `aurora.log` (and `aurora.old.log`) in the settings folder on both Windows and Linux for easier bug reports ([#65](https://github.com/mollie2999/Aurora/pull/65)).
+* **Persistent App Logs (`ruststeam.log`):** mirrors app logs to `ruststeam.log` (and `ruststeam.old.log`) in the settings folder on both Windows and Linux for easier bug reports ([#65](https://github.com/mollie2999/Aurora/pull/65)).
 
 ### Fixes
 
@@ -163,12 +181,12 @@
 
 ### Fixes
 
-* **Aurora logo:** restored the `egui_extras` SVG loader for the Aurora logo ([#50](https://github.com/mollie2999/Aurora/pull/50)) ([2bd9422](https://github.com/mollie2999/Aurora/commit/2bd9422)).
+* **RustSteam logo:** restored the `egui_extras` SVG loader for the RustSteam logo ([#50](https://github.com/mollie2999/Aurora/pull/50)) ([2bd9422](https://github.com/mollie2999/Aurora/commit/2bd9422)).
 * **Overlay & packaging:** fixed Linux Vulkan `BadWindow` handling on game exit, fullscreen fallback overlay on Linux, and enabled `Win32_Security` in `steamclient` for 32-bit Windows builds ([1eafa22](https://github.com/mollie2999/Aurora/commit/1eafa22)).
 
 ## [0.9.1](https://github.com/mollie2999/Aurora/compare/v0.9.0...v0.9.1) (2026-11-18)
 
-**Aurora 0.9.1 is a critical security update.** It hardens game launches, downloads, networking, Steam Cloud, plugins, web links, local storage and IPC across Aurora and `steamhost`. Everyone should update as soon as possible.
+**RustSteam 0.9.1 is a critical security update.** It hardens game launches, downloads, networking, Steam Cloud, plugins, web links, local storage and IPC across RustSteam and `steamhost`. Everyone should update as soon as possible.
 
 ### Security fixes
 
@@ -191,7 +209,7 @@
 
 ## [0.9.0](https://github.com/mollie2999/Aurora/compare/v0.8.1...v0.9.0)
 
-Aurora 0.9.0 is a major release with a Linux in-game overlay, two new languages, reviews, trading and more control over your library.
+RustSteam 0.9.0 is a major release with a Linux in-game overlay, two new languages, reviews, trading and more control over your library.
 
 ### New
 
@@ -202,13 +220,13 @@ Aurora 0.9.0 is a major release with a Linux in-game overlay, two new languages,
 * **Steam Cloud:** see a game’s cloud files, sizes and dates in Properties, and delete individual files or all of them after confirmation. Copies on this PC stay ([259e1fd](https://github.com/mollie2999/Aurora/commit/259e1fd413465f960284dfb3e2e14cdd1d6ac024)).
 * **Collections:** collection buttons are back under the library filters. Collections, Favorites and Hidden sync with Steam, including changes made offline ([f266c1e](https://github.com/mollie2999/Aurora/commit/f266c1e381a4250789f8aa7849611414216f1381)).
 * **Store recommendations:** see picks for you, games popular with friends, recommended specials, free and upcoming games, and picks in your favourite tags ([8cfc3b6](https://github.com/mollie2999/Aurora/commit/8cfc3b60d74486cd3d2e844a5b864849da62e6ae)).
-* **Import non-Steam games:** bring shortcuts from the official Steam client into Aurora’s library. Games already added are left out ([80d4b14](https://github.com/mollie2999/Aurora/commit/80d4b147a60913cc9b8fedcd507a9f900eb5a988)).
+* **Import non-Steam games:** bring shortcuts from the official Steam client into RustSteam’s library. Games already added are left out ([80d4b14](https://github.com/mollie2999/Aurora/commit/80d4b147a60913cc9b8fedcd507a9f900eb5a988)).
 * **Downloads:** reorder queued games by dragging, using the arrows or choosing Download next. Update now queues an update without leaving the downloads page ([4ef8132](https://github.com/mollie2999/Aurora/commit/4ef81323e92e51b2fa9cd00f9563997f06c784f4)) ([daeefa2](https://github.com/mollie2999/Aurora/commit/daeefa2808158437f3ebf3c79299c81bcfb9314b)).
 
 ### Fixes
 
-* **Windows:** PlayStation and other non-Xbox controllers now work through Aurora’s XInput support in XNA/FNA games such as Celeste ([d415edb](https://github.com/mollie2999/Aurora/commit/d415edbc3a6eb1c366c47aef3c060c586aabf54d)).
-* **Linux:** fixed an overlay helper window that could cause Aurora to close on Wayland, and improved Shift+Tab handling in games using raw keyboard input ([2eb06ae](https://github.com/mollie2999/Aurora/commit/2eb06ae6aee5545b5d0ec971bf63120ba518e609)) ([ec03d96](https://github.com/mollie2999/Aurora/commit/ec03d961080dca7ea30ec915f0669fc14eaf39ce)).
+* **Windows:** PlayStation and other non-Xbox controllers now work through RustSteam’s XInput support in XNA/FNA games such as Celeste ([d415edb](https://github.com/mollie2999/Aurora/commit/d415edbc3a6eb1c366c47aef3c060c586aabf54d)).
+* **Linux:** fixed an overlay helper window that could cause RustSteam to close on Wayland, and improved Shift+Tab handling in games using raw keyboard input ([2eb06ae](https://github.com/mollie2999/Aurora/commit/2eb06ae6aee5545b5d0ec971bf63120ba518e609)) ([ec03d96](https://github.com/mollie2999/Aurora/commit/ec03d961080dca7ea30ec915f0669fc14eaf39ce)).
 
 ## [0.8.1](https://github.com/mollie2999/Aurora/compare/v0.8.0...v0.8.1) (2026-11-17)
 
@@ -216,33 +234,33 @@ Aurora 0.9.0 is a major release with a Linux in-game overlay, two new languages,
 
 * Launch options work like Steam's `%command%`: `MANGOHUD=1 %command%` sets variables for the game, `gamemoderun mangohud %command% -dx11` runs it through a wrapper with arguments after it. Without `%command%`, everything stays a game argument as before ([#15](https://github.com/mollie2999/Aurora/pull/15)) ([e792e1b](https://github.com/mollie2999/Aurora/commit/e792e1b6f5a59e50af6150bd1940c4fda4c9b6bc))
 * Linux: games with both a Windows and a Linux build ask which one to install (Windows with Proton stays the default); updates keep the one you have ([#17](https://github.com/mollie2999/Aurora/pull/17)) ([9a465f9](https://github.com/mollie2999/Aurora/commit/9a465f92bb2eaf5a6928e5faa963991c0d1a3ef8))
-* Badges, reviews and groups open in Aurora instead of the browser: all badges with your level and XP, reviews with playtime and helpful votes, groups with their member counts ([#20](https://github.com/mollie2999/Aurora/pull/20)) ([920794b](https://github.com/mollie2999/Aurora/commit/920794ba191c70bcc5aab6cc4d2046f7f2d29049))
+* Badges, reviews and groups open in RustSteam instead of the browser: all badges with your level and XP, reviews with playtime and helpful votes, groups with their member counts ([#20](https://github.com/mollie2999/Aurora/pull/20)) ([920794b](https://github.com/mollie2999/Aurora/commit/920794ba191c70bcc5aab6cc4d2046f7f2d29049))
 * Trading-card collections: a game badge opens its card set (which cards you have, how many, the badge so far, normal and foil), and a card in the inventory has a See set button ([#20](https://github.com/mollie2999/Aurora/pull/20)) ([5c2623c](https://github.com/mollie2999/Aurora/commit/5c2623c1f081984e14d10941c815d02fab3edb94)) ([f1c5bba](https://github.com/mollie2999/Aurora/commit/f1c5bbab4eec6230b354065a5cfce3d2117c3adf))
 
 ### Fixes
 
 * Linux: a Proton game's first launch has Steam features (online, achievements). It used to get them only from the second launch; a short "Proton setup" now runs first ([#18](https://github.com/mollie2999/Aurora/pull/18)) ([6ba3137](https://github.com/mollie2999/Aurora/commit/6ba3137caaa26ff79cd834995ada1bc58796aae4))
-* Linux: games with a launcher (Cities: Skylines' Paradox Launcher, War Thunder) no longer lose Steam when the launcher hands over: Aurora waits for everything the game started ([#23](https://github.com/mollie2999/Aurora/pull/23)) ([3b2ab7e](https://github.com/mollie2999/Aurora/commit/3b2ab7e9fb30afb2a185d010bd50193049c64d75))
+* Linux: games with a launcher (Cities: Skylines' Paradox Launcher, War Thunder) no longer lose Steam when the launcher hands over: RustSteam waits for everything the game started ([#23](https://github.com/mollie2999/Aurora/pull/23)) ([3b2ab7e](https://github.com/mollie2999/Aurora/commit/3b2ab7e9fb30afb2a185d010bd50193049c64d75))
 * Linux: native games with a newer Steam SDK find Steam ("Steam is not running" before) ([#19](https://github.com/mollie2999/Aurora/pull/19)) ([f62bda6](https://github.com/mollie2999/Aurora/commit/f62bda6920cee652551245c3131dea1de3a5522c))
 * Linux: games on a drive whose path has a colon (like `/mnt/usb-…-0:0-part1`) start; Unity games like Cities: Skylines quit with exit code 1 there ([#22](https://github.com/mollie2999/Aurora/pull/22)) ([53ea3cf](https://github.com/mollie2999/Aurora/commit/53ea3cff814572aa620aa98ae23d1e20faaf5f52))
-* Linux: Linux builds installed by Aurora start ("Permission denied" before) ([#21](https://github.com/mollie2999/Aurora/pull/21)) ([890bfce](https://github.com/mollie2999/Aurora/commit/890bfce0587c9d89f3d0d6a05225a1cabba6dd96))
+* Linux: Linux builds installed by RustSteam start ("Permission denied" before) ([#21](https://github.com/mollie2999/Aurora/pull/21)) ([890bfce](https://github.com/mollie2999/Aurora/commit/890bfce0587c9d89f3d0d6a05225a1cabba6dd96))
 * Linux: a game with only its Windows files installed runs them with Proton by default instead of looking for the missing Linux build ("No such file or directory") ([#16](https://github.com/mollie2999/Aurora/pull/16)) ([958e3b6](https://github.com/mollie2999/Aurora/commit/958e3b6e72f70ef651c38d10b8eb0860f5d5602a))
 
 ## [0.8.0](https://github.com/mollie2999/Aurora/compare/v0.7.2...v0.8.0) (2026-11-17)
 
-**SteamInRust is now Aurora everywhere:** the program is `aurora`, the Windows setup `Aurora-Setup`, the Linux archive `Aurora-Linux-x86_64`, the Arch package `aurora-bin` (it replaces `steamonrust-bin`). Your settings, sign-ins and caches stay where they are, and installed copies update and move over by themselves ([f87388a](https://github.com/mollie2999/Aurora/commit/f87388a5f5f79ad8a00c12bdd11a433650439e1e))
+**SteamInRust is now RustSteam everywhere:** the program is `ruststeam`, the Windows setup `RustSteam-Setup`, the Linux archive `RustSteam-Linux-x86_64`, the Arch package `ruststeam-bin` (it replaces `steamonrust-bin`). Your settings, sign-ins and caches stay where they are, and installed copies update and move over by themselves ([f87388a](https://github.com/mollie2999/Aurora/commit/f87388a5f5f79ad8a00c12bdd11a433650439e1e))
 
 Thanks to [madonchik123](https://github.com/madonchik123) for the clipboard and font fixes below, ported from upstream SteamInRust.
 
 ### New
 
-* Windows: PlayStation, Switch, Steam Controller and other non-Xbox controllers work in games, like with Steam. Aurora reads them (SDL3) and games see them as Xbox pads, through Steam Input and XInput; rumble works. Button prompts stay Xbox's, and there's no gyro yet ([cb79247](https://github.com/mollie2999/Aurora/commit/cb79247b22178dd21a9bc5de686d1b422fdf950a))
-* Linux: a tray icon (KDE, GNOME with the AppIndicator extension, Cinnamon, XFCE…) with the desktop's own menu. Closing the window keeps Aurora running in the tray; the icon brings it back, also on Wayland ([920412e](https://github.com/mollie2999/Aurora/commit/920412ef2f0eceb86d7ae8d67479754e0e5d8226))
+* Windows: PlayStation, Switch, Steam Controller and other non-Xbox controllers work in games, like with Steam. RustSteam reads them (SDL3) and games see them as Xbox pads, through Steam Input and XInput; rumble works. Button prompts stay Xbox's, and there's no gyro yet ([cb79247](https://github.com/mollie2999/Aurora/commit/cb79247b22178dd21a9bc5de686d1b422fdf950a))
+* Linux: a tray icon (KDE, GNOME with the AppIndicator extension, Cinnamon, XFCE…) with the desktop's own menu. Closing the window keeps RustSteam running in the tray; the icon brings it back, also on Wayland ([920412e](https://github.com/mollie2999/Aurora/commit/920412ef2f0eceb86d7ae8d67479754e0e5d8226))
 * Steam install scripts run on a game's first launch, like Steam's "Running install script": the registry keys and setup steps some games need to start (e.g. EasyAntiCheat). On Linux inside the game's Proton prefix ([dcb5676](https://github.com/mollie2999/Aurora/commit/dcb56760c73c282b9b4b49593d2d00ef19bacacf))
 * Store pages and game news are saved on disk: a game opened before shows at once, also after a restart or offline ([57e1d4a](https://github.com/mollie2999/Aurora/commit/57e1d4a65ce560f6f25c2b1d6e448f83241e269d))
 * A right-click Cut / Copy / Paste menu in text fields. By [madonchik123](https://github.com/madonchik123), from [upstream #40](https://github.com/madonchik123/SteamInRust/pull/40) ([67800bd](https://github.com/mollie2999/Aurora/commit/67800bd28541453e52576e3a0f1681ff9c2859a9))
-* A new Aurora logo ([b5c3e31](https://github.com/mollie2999/Aurora/commit/b5c3e3161dc25cfcdd0639f53e341f9f71dad559))
-* Debian/Ubuntu package (`aurora_<version>_amd64.deb`) next to the Arch one ([467aa30](https://github.com/mollie2999/Aurora/commit/467aa30309c6fa998948902bbf645bbffe2a9a89))
+* A new RustSteam logo ([b5c3e31](https://github.com/mollie2999/Aurora/commit/b5c3e3161dc25cfcdd0639f53e341f9f71dad559))
+* Debian/Ubuntu package (`ruststeam_<version>_amd64.deb`) next to the Arch one ([467aa30](https://github.com/mollie2999/Aurora/commit/467aa30309c6fa998948902bbf645bbffe2a9a89))
 
 ### Faster and lighter
 
@@ -275,7 +293,7 @@ Thanks to [madonchik123](https://github.com/madonchik123) for the clipboard and 
 
 ## [0.7.1-1](https://github.com/mollie2999/Aurora/compare/v0.7.1...v0.7.1-1) (2026-11-16)
 
-**The GitHub page is now [mollie2999/Aurora](https://github.com/mollie2999/Aurora).**
+**The GitHub page is now [SegMind25/SteamRust](https://github.com/SegMind25/SteamRust).**
 
 ### Fixes
 
@@ -302,7 +320,7 @@ Thanks to [madonchik123](https://github.com/madonchik123) for the clipboard and 
 
 ### New
 
-* Arch Linux package on the release page: `sudo pacman -U steamonrust-bin-0.7.0-1-x86_64.pkg.tar.zst` (installs to `/opt/steamonrust`, adds an Aurora menu entry and the `steamonrust` command)
+* Arch Linux package on the release page: `sudo pacman -U steamonrust-bin-0.7.0-1-x86_64.pkg.tar.zst` (installs to `/opt/steamonrust`, adds an RustSteam menu entry and the `steamonrust` command)
 * Linux, experimental: Settings > Library can start anti-cheat games (Easy Anti-Cheat, BattlEye…) on the windowless Steam host instead of the official client. Off by default, and turning it on first warns about the risks (kicks, game or VAC bans). Tried with Helldivers 2 ([cd285ef](https://github.com/mollie2999/Aurora/commit/cd285ef1fa27bd446f443718d5f8fd887e936f19))
 
 ### Fixes

@@ -360,7 +360,7 @@ pub enum Command {
     /// Back up an installed game's manifest and files into `dest_dir`.
     BackupGame { game: model::InstalledGame, dest_dir: PathBuf },
     CancelBackup { app_id: AppId },
-    /// Restore a game backup (Aurora or standard Steam `.acf` backup) into `dest_library`.
+    /// Restore a game backup (RustSteam or standard Steam `.acf` backup) into `dest_library`.
     RestoreGame { backup_dir: PathBuf, dest_library: PathBuf },
     CancelRestore,
     /// Add a free-to-play game to the account, like Steam's "Play Game" /
@@ -610,7 +610,7 @@ pub enum Event {
     /// The `STEAMINRUST_IPC` value for a game started by hand ([`Command::AttachGame`]).
     GameAttached { app_id: AppId, env: String },
     /// A game asked for Steam's overlay (see `ipc::protocol::Request::Overlay`
-    /// for `dialog` and `target`): Aurora's overlay should open there.
+    /// for `dialog` and `target`): RustSteam's overlay should open there.
     GameOverlay { app_id: AppId, dialog: String, target: String },
     /// Launch paused before a detected anti-cheat game uses the headless host.
     AntiCheatWarning { app_id: AppId, install_dir: PathBuf, args: LaunchArgs, skip_cloud: bool },
@@ -630,7 +630,7 @@ pub enum Event {
     /// wasn't started because of conflicts (its launch arguments).
     CloudReport { report: model::CloudReport, held_launch: Option<LaunchArgs> },
     GameStopped { app_id: AppId },
-    /// A game was stopped because its Steam DRM refused Aurora's
+    /// A game was stopped because its Steam DRM refused RustSteam's
     /// steamclient; Play it again (it now starts on Valve's engine).
     RelaunchForSteamDrm { app_id: AppId },
     /// The running game entered (`Some`) or left a matchmaking lobby, so

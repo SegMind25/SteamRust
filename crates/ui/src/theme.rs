@@ -16,8 +16,12 @@ pub enum WeightPreset {
 #[serde(rename_all = "snake_case")]
 pub enum WidgetStyle {
     #[default]
-    Aurora,
+    #[serde(rename = "ruststeam", alias = "aurora")]
+    RustSteam,
     Adwaita,
+    /// RustSteam's pixel-art look: square corners, chunky 2 px outlines and
+    /// hard drop shadows (see `epaint::tessellator::set_pixel_mode`).
+    Pixel,
 }
 
 /// Optional custom font bytes provided by a theme package.
@@ -75,7 +79,7 @@ pub struct Theme {
 
 impl Default for Theme {
     fn default() -> Self {
-        Self::nevko()
+        Self::ruststeam()
     }
 }
 
@@ -85,7 +89,7 @@ const fn hex(rgb: u32) -> Color32 {
 
 impl Theme {
     pub fn presets() -> Vec<Theme> {
-        vec![Self::nevko(), Self::midnight(), Self::aurora(), Self::classic(), Self::oled(), Self::daylight()]
+        vec![Self::ruststeam(), Self::nevko(), Self::midnight(), Self::classic(), Self::oled(), Self::daylight()]
     }
 
     pub fn preset_by_name(name: &str) -> Option<Theme> {
@@ -119,7 +123,7 @@ impl Theme {
             discount: hex(0x4C6B22),
             radius: 9,
             weight_preset: WeightPreset::Heavy,
-            widget_style: WidgetStyle::Aurora,
+            widget_style: WidgetStyle::RustSteam,
             native_metrics: None,
             font_scale: 1.0,
         }
@@ -150,28 +154,42 @@ impl Theme {
             discount: hex(0x4C6B22),
             radius: 12,
             weight_preset: WeightPreset::Heavy,
-            widget_style: WidgetStyle::Aurora,
+            widget_style: WidgetStyle::RustSteam,
             native_metrics: None,
             font_scale: 1.0,
         }
     }
 
-    /// Deep teal with a mint-to-cyan accent.
-    pub fn aurora() -> Self {
+    /// The default RustSteam look: pixel art. A night-sky palette (after the
+    /// free Sweetie 16 palette), rust-orange accent, square corners, 2 px
+    /// outlines, hard drop shadows and the Pixelify Sans pixel font.
+    pub fn ruststeam() -> Self {
         Self {
-            name: "Aurora".into(),
-            bg: hex(0x081112),
-            chrome: hex(0x0B1718),
-            surface: hex(0x0F1E20),
-            surface_hover: hex(0x15292B),
-            raised: hex(0x172D30),
-            border: hex(0x1B3336),
-            text_dim: hex(0x93AFAE),
-            text_faint: hex(0x58716F),
-            accent: hex(0x2DD4BF),
-            accent_2: hex(0x38BDF8),
-            on_accent: hex(0x04201C),
-            ..Self::midnight()
+            name: "RustSteam".into(),
+            dark: true,
+            bg: hex(0x1A1C2C),
+            chrome: hex(0x14151F),
+            surface: hex(0x262B44),
+            surface_hover: hex(0x333C57),
+            raised: hex(0x29304A),
+            border: hex(0x566C86),
+            text: hex(0xF4F4F4),
+            text_dim: hex(0x94B0C2),
+            text_faint: hex(0x6E86A0),
+            accent: hex(0xEF7D57),
+            accent_2: hex(0xFFCD75),
+            on_accent: hex(0x1A1C2C),
+            play: hex(0x38B764),
+            online: hex(0x41A6F6),
+            in_game: hex(0xA7F070),
+            away: hex(0xFFCD75),
+            danger: hex(0xB13E53),
+            discount: hex(0x257179),
+            radius: 0,
+            weight_preset: WeightPreset::Heavy,
+            widget_style: WidgetStyle::Pixel,
+            native_metrics: None,
+            font_scale: 1.0,
         }
     }
 
@@ -238,7 +256,7 @@ impl Theme {
             discount: hex(0x4D7C0F),
             radius: 12,
             weight_preset: WeightPreset::Heavy,
-            widget_style: WidgetStyle::Aurora,
+            widget_style: WidgetStyle::RustSteam,
             native_metrics: None,
             font_scale: 1.0,
         }
@@ -420,6 +438,25 @@ impl Theme {
             s.corner_radius = r;
         }
 
+        let pixel = self.widget_style == WidgetStyle::Pixel;
+        egui::epaint::tessellator::set_pixel_mode(pixel);
+        if pixel {
+            // Pixel art: chunky outlines and hard, offset drop shadows.
+            let outline = Stroke::new(2.0, self.border);
+            v.window_stroke = outline;
+            v.window_shadow = egui::Shadow { offset: [6, 6], blur: 0, spread: 0, color: Color32::from_black_alpha(200) };
+            v.popup_shadow = egui::Shadow { offset: [4, 4], blur: 0, spread: 0, color: Color32::from_black_alpha(200) };
+            v.text_cursor.stroke = Stroke::new(3.0, self.accent);
+            w.noninteractive.bg_stroke = outline;
+            w.inactive.bg_stroke = outline;
+            w.hovered.bg_stroke = Stroke::new(2.0, self.accent_2);
+            w.active.bg_stroke = Stroke::new(2.0, self.accent);
+            w.active.bg_fill = self.accent;
+            w.active.weak_bg_fill = self.accent;
+            w.open.bg_stroke = Stroke::new(2.0, self.accent);
+            v.selection.bg_fill = self.accent.linear_multiply(0.55);
+        }
+
         let fs = self.font_scale.clamp(0.75, 1.5);
         ctx.set_visuals(v);
         ctx.global_style_mut(|s| {
@@ -427,8 +464,8 @@ impl Theme {
             s.spacing.button_padding = egui::vec2(14.0, 7.0);
             s.spacing.interact_size.y = if self.widget_style == WidgetStyle::Adwaita { self.native_metrics.map(|m| m.min_height).unwrap_or(34.0) } else { 32.0 };
             s.spacing.menu_margin = egui::Margin::same(10);
-            s.spacing.scroll.bar_width = 6.0;
-            s.spacing.scroll.floating = true;
+            s.spacing.scroll.bar_width = if pixel { 8.0 } else { 6.0 };
+            s.spacing.scroll.floating = !pixel;
             s.spacing.scroll.bar_inner_margin = 2.0;
             s.interaction.selectable_labels = false;
             use egui::TextStyle::*;
@@ -457,6 +494,10 @@ pub fn bold() -> FontFamily {
 // Heavy weight preset: body and medium text in Geist Bold, semibold and bold
 // in Geist ExtraBold. Balanced weight preset: Inter Regular/Medium/SemiBold/Bold.
 const GEIST_BOLD: &[u8] = include_bytes!("../assets/fonts/Geist-Bold.ttf");
+// RustSteam's pixel font (SIL OFL 1.1), first in the Heavy preset; Geist and
+// Inter stay behind it for the characters it lacks.
+const PIXELIFY_MEDIUM: &[u8] = include_bytes!("../assets/fonts/PixelifySans-Medium.ttf");
+const PIXELIFY_BOLD: &[u8] = include_bytes!("../assets/fonts/PixelifySans-Bold.ttf");
 const GEIST_EXTRABOLD: &[u8] = include_bytes!("../assets/fonts/Geist-ExtraBold.ttf");
 const INTER_REGULAR: &[u8] = include_bytes!("../assets/fonts/Inter-Regular.ttf");
 const INTER_MEDIUM: &[u8] = include_bytes!("../assets/fonts/Inter-Medium.ttf");
@@ -652,7 +693,7 @@ mod linux_fonts {
                     let line = stdout.lines().next()?;
                     parse_fc_match_line(line, None, false)
                 };
-                match std::thread::Builder::new().name("aurora-fc-match".into()).spawn_scoped(s, job) {
+                match std::thread::Builder::new().name("ruststeam-fc-match".into()).spawn_scoped(s, job) {
                     Ok(h) => slots.push(Slot::Pending(h)),
                     Err(_) => slots.push(Slot::Ready(job())),
                 }
@@ -663,7 +704,7 @@ mod linux_fonts {
                     let line = stdout.lines().next()?;
                     parse_fc_match_line(line, Some(expected), is_emoji)
                 };
-                match std::thread::Builder::new().name("aurora-fc-match".into()).spawn_scoped(s, job) {
+                match std::thread::Builder::new().name("ruststeam-fc-match".into()).spawn_scoped(s, job) {
                     Ok(h) => slots.push(Slot::Pending(h)),
                     Err(_) => slots.push(Slot::Ready(job())),
                 }
@@ -894,6 +935,8 @@ pub fn install_fonts_for_theme(
     match weight {
         WeightPreset::Heavy => {
             for (name, bytes) in [
+                ("pixelify-medium", PIXELIFY_MEDIUM),
+                ("pixelify-bold", PIXELIFY_BOLD),
                 ("geist-bold", GEIST_BOLD),
                 ("geist-extrabold", GEIST_EXTRABOLD),
                 ("inter-bold", INTER_BOLD),
@@ -994,10 +1037,10 @@ pub fn install_fonts_for_theme(
     let bold_primary = custom_bold.or(custom_regular);
     match weight {
         WeightPreset::Heavy => {
-            fonts.families.insert(FontFamily::Proportional, family(custom_regular, &["geist-bold", "inter-bold"]));
-            fonts.families.insert(medium(), family(custom_regular, &["geist-bold", "inter-bold"]));
-            fonts.families.insert(semibold(), family(bold_primary, &["geist-extrabold", "inter-bold"]));
-            fonts.families.insert(bold(), family(bold_primary, &["geist-extrabold", "inter-bold"]));
+            fonts.families.insert(FontFamily::Proportional, family(custom_regular, &["pixelify-medium", "geist-bold", "inter-bold"]));
+            fonts.families.insert(medium(), family(custom_regular, &["pixelify-medium", "geist-bold", "inter-bold"]));
+            fonts.families.insert(semibold(), family(bold_primary, &["pixelify-bold", "geist-extrabold", "inter-bold"]));
+            fonts.families.insert(bold(), family(bold_primary, &["pixelify-bold", "geist-extrabold", "inter-bold"]));
         }
         WeightPreset::Balanced => {
             fonts.families.insert(FontFamily::Proportional, family(custom_regular, &["inter-regular"]));
@@ -1088,7 +1131,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn linux_dir_discovery_deduplicates_prefers_regular_and_caps() {
-        let tmp = std::env::temp_dir().join(format!("aurora-font-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("ruststeam-font-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let sub = tmp.join("noto-cjk");
         std::fs::create_dir_all(&sub).unwrap();
@@ -1137,7 +1180,7 @@ mod tests {
         // Verify fonts load cleanly and text layout works for Latin, CJK, and symbols without panic.
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             let galley = ui.painter().layout_no_wrap(
-                "Aurora 永劫无间 コール オブ デューティ 한국어 ★".into(),
+                "RustSteam 永劫无间 コール オブ デューティ 한국어 ★".into(),
                 egui::FontId::proportional(14.0),
                 Color32::WHITE,
             );
@@ -1162,7 +1205,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn map_font_caches_mapped_slice_and_rejects_empty() {
-        let tmp = std::env::temp_dir().join(format!("aurora-map-font-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("ruststeam-map-font-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).unwrap();
 
@@ -1250,7 +1293,7 @@ mod tests {
     }
 
     #[test]
-    fn switching_from_adwaita_restores_aurora_style() {
+    fn switching_from_adwaita_restores_ruststeam_style() {
         let ctx = egui::Context::default();
         Theme::adwaita(false).apply(&ctx);
         Theme::midnight().apply(&ctx);

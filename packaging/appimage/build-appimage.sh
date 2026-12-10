@@ -23,45 +23,45 @@ appimagetool=${APPIMAGETOOL:-appimagetool}
 if [[ "$appimagetool" == */* ]]; then
     appimagetool=$(cd -- "$(dirname -- "$appimagetool")" && printf '%s/%s' "$PWD" "$(basename -- "$appimagetool")")
 fi
-update_info=${APPIMAGE_UPDATE_INFO:-"gh-releases-zsync|mollie2999|Aurora|latest|Aurora-*-x86_64.AppImage.zsync"}
-id=io.github.mollie2999.Aurora
+update_info=${APPIMAGE_UPDATE_INFO:-"gh-releases-zsync|SegMind25|SteamRust|latest|RustSteam-*-x86_64.AppImage.zsync"}
+id=io.github.SegMind25.RustSteam
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
 tar -xzf "$archive" -C "$work"
-src="$work/Aurora-Linux-x86_64"
-appdir="$work/Aurora.AppDir"
+src="$work/RustSteam-Linux-x86_64"
+appdir="$work/RustSteam.AppDir"
 
-# Keep steamhost, libVkLayer_aurora_overlay.so, and steamclient*.dll alongside
-# the aurora binary so std::env::current_exe().parent() finds them natively.
+# Keep steamhost, libVkLayer_ruststeam_overlay.so, and steamclient*.dll alongside
+# the ruststeam binary so std::env::current_exe().parent() finds them natively.
 install -d \
-    "$appdir/opt/aurora" \
+    "$appdir/opt/ruststeam" \
     "$appdir/usr/bin" \
     "$appdir/usr/share/applications" \
     "$appdir/usr/share/icons/hicolor/256x256/apps" \
     "$appdir/usr/share/metainfo" \
-    "$appdir/usr/share/licenses/aurora" \
-    "$appdir/usr/share/doc/aurora"
+    "$appdir/usr/share/licenses/ruststeam" \
+    "$appdir/usr/share/doc/ruststeam"
 
-install -m755 "$src/aurora" "$src/steamhost" "$src/libVkLayer_aurora_overlay.so" "$src/libaurora_htmlsurface.so" "$src/aurora-html-helper" "$appdir/opt/aurora/"
+install -m755 "$src/ruststeam" "$src/steamhost" "$src/libVkLayer_ruststeam_overlay.so" "$src/libruststeam_htmlsurface.so" "$src/ruststeam-html-helper" "$appdir/opt/ruststeam/"
 if [[ -f "$src/libSDL3.so.0" ]]; then
-    install -m755 "$src/libSDL3.so.0" "$appdir/opt/aurora/libSDL3.so.0"
+    install -m755 "$src/libSDL3.so.0" "$appdir/opt/ruststeam/libSDL3.so.0"
 fi
 if [[ -f "$src/SDL3-LICENSE.txt" ]]; then
-    install -m644 "$src/SDL3-LICENSE.txt" "$appdir/usr/share/licenses/aurora/SDL3-LICENSE.txt"
+    install -m644 "$src/SDL3-LICENSE.txt" "$appdir/usr/share/licenses/ruststeam/SDL3-LICENSE.txt"
 fi
 for dll in steamclient64.dll steamclient32.dll; do
     if [[ -f "$src/$dll" ]]; then
-        install -m644 "$src/$dll" "$appdir/opt/aurora/$dll"
+        install -m644 "$src/$dll" "$appdir/opt/ruststeam/$dll"
     fi
 done
 
-ln -s ../../opt/aurora/aurora "$appdir/usr/bin/aurora"
+ln -s ../../opt/ruststeam/ruststeam "$appdir/usr/bin/ruststeam"
 
-install -m644 "$src/LICENSE" "$appdir/usr/share/licenses/aurora/LICENSE"
-install -m644 "$src/README.md" "$appdir/usr/share/doc/aurora/README.md"
+install -m644 "$src/LICENSE" "$appdir/usr/share/licenses/ruststeam/LICENSE"
+install -m644 "$src/README.md" "$appdir/usr/share/doc/ruststeam/README.md"
 install -m644 "$src/icon-256.png" "$appdir/usr/share/icons/hicolor/256x256/apps/$id.png"
 cp "$src/icon-256.png" "$appdir/$id.png"
 ln -s "$id.png" "$appdir/.DirIcon"
@@ -76,13 +76,13 @@ cp "$appdir/usr/share/applications/$id.desktop" "$appdir/$id.desktop"
 install -m644 "$root/packaging/appimage/$id.appdata.xml" \
     "$appdir/usr/share/metainfo/$id.appdata.xml"
 
-# Execute aurora directly without altering LD_LIBRARY_PATH so host Steam,
+# Execute ruststeam directly without altering LD_LIBRARY_PATH so host Steam,
 # Proton, Steamworks, and Vulkan overlay integration stay native.
 cat > "$appdir/AppRun" <<'EOF'
 #!/bin/sh
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec "$HERE/opt/aurora/aurora" "$@"
+exec "$HERE/opt/ruststeam/ruststeam" "$@"
 EOF
 chmod 755 "$appdir/AppRun"
 

@@ -139,7 +139,7 @@ fn group_chats(me: u64, now: u64) -> Vec<Event> {
     ];
     let squad = ChatGroup {
         id: gid1,
-        name: "Aurora Co-op Squad".into(),
+        name: "RustSteam Co-op Squad".into(),
         tagline: "Weekend co-op nights & speedruns".into(),
         avatar_url: Some(model::art::hero(620)),
         owner_id: me,
@@ -549,7 +549,7 @@ fn inventory(me: u64, now: u64) -> Vec<Event> {
         }),
     });
     let group = |name: &str, members: &str, online: &str| model::UserGroup { name: name.into(), url: "https://steamcommunity.com/groups/".into(), members: members.into(), online: online.into(), avatar: None };
-    out.push(Event::Groups { steam_id: me, result: Ok(vec![group("Aurora Testers", "1,204 Members", "88 Online"), group("Cozy Farmers", "52,310 Members", "3,021 Online")]) });
+    out.push(Event::Groups { steam_id: me, result: Ok(vec![group("RustSteam Testers", "1,204 Members", "88 Online"), group("Cozy Farmers", "52,310 Members", "3,021 Online")]) });
 
     // Demo store state: wishlist, empty cart, discovery queue, and offline game reviews.
     out.push(Event::Wishlist(vec![
@@ -931,7 +931,7 @@ mod tests {
                 other => panic!("expected Locations, got {other:?}"),
             }
 
-            edit.persona_name = "AuroraTester".into();
+            edit.persona_name = "RustSteamTester".into();
             edit.real_name = "Alice".into();
             edit.summary = "Updated bio".into();
             edit.country = "CA".into();
@@ -939,9 +939,9 @@ mod tests {
             edit.city = "8432".into();
             client.send(client::Command::SaveProfileInfo(Box::new(edit.clone())));
             let info_events = recv_until(&mut rx, model::ProfileSave::Info).await;
-            assert!(info_events.iter().any(|e| matches!(e, Event::AccountInfo { persona_name, .. } if persona_name == "AuroraTester")));
+            assert!(info_events.iter().any(|e| matches!(e, Event::AccountInfo { persona_name, .. } if persona_name == "RustSteamTester")));
             assert!(info_events.iter().any(|e| matches!(e, Event::Profile(p) if p.real_name == "Alice" && p.summary == "Updated bio" && p.location == "Vancouver, British Columbia, Canada")));
-            assert!(info_events.iter().any(|e| matches!(e, Event::ProfileEdit(Ok(pe)) if pe.persona_name == "AuroraTester" && pe.location_text == "Vancouver, British Columbia, Canada")));
+            assert!(info_events.iter().any(|e| matches!(e, Event::ProfileEdit(Ok(pe)) if pe.persona_name == "RustSteamTester" && pe.location_text == "Vancouver, British Columbia, Canada")));
 
             let new_privacy = model::ProfilePrivacy { profile: 2, inventory: 2, gifts: 0, games: 2, playtime: 0, friends: 1, comments: 2 };
             client.send(client::Command::SaveProfilePrivacy(new_privacy.clone()));

@@ -328,7 +328,7 @@ pub struct LocalScreenshot {
 }
 
 /// Folder where screenshots for `app_id` live (Steam's `userdata` folder when
-/// available, otherwise Aurora's own config data folder).
+/// available, otherwise RustSteam's own config data folder).
 pub fn screenshots_dir(steam_root: &std::path::Path, account_id: u32, app_id: AppId) -> std::path::PathBuf {
     if !steam_root.as_os_str().is_empty() && account_id != 0 {
         steam_root
@@ -543,7 +543,7 @@ mod tests {
 
     #[test]
     fn saves_lists_and_deletes_screenshots() {
-        let root = std::env::temp_dir().join(format!("aurora-shots-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-shots-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = screenshots_dir(&root, 12345, 553850);
         assert!(dir.ends_with("userdata/12345/760/remote/553850/screenshots"));

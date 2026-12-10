@@ -262,7 +262,7 @@ impl Profile {
                     let html = &page.friends_in_common;
                     let html = if let Some(start) = html.find("<a ") {
                         if let Some(end) = html[start..].find('>') {
-                            format!("{}<a href=\"aurora:mutual-friends\">{}", &html[..start], &html[start + end + 1..])
+                            format!("{}<a href=\"ruststeam:mutual-friends\">{}", &html[..start], &html[start + end + 1..])
                         } else { html.clone() }
                     } else { html.clone() };
                     if ui::steam_text::show(ui, t, &html, ui::steam_text::Mode::Markup, 12.5, t.text_dim).is_some() {
@@ -489,7 +489,7 @@ fn join_button(ui: &mut Ui, label: &str) -> egui::Response {
 }
 
 /// Steam's "You have 1 group in common" / "… friends in common" line, its
-/// count a link (opens in Aurora when it can).
+/// count a link (opens in RustSteam when it can).
 fn in_common(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, html: &str) {
     if html.is_empty() {
         return;

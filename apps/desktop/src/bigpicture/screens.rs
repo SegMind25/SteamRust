@@ -1122,7 +1122,7 @@ fn compatibility_page(bp: &mut BigPicture, ui: &mut Ui, f: &mut Frame, top: f32,
     let width = f.view.width() - 2.0 * f.pad;
     paint::line(ui.painter(), pos2(left, y), Align2::LEFT_TOP, name, w::font_bold(26.0 * s), f.t.text, width);
     y += 42.0 * s;
-    let note = t!("Choose how Aurora runs this game. Games handed off to Steam use Steam’s own settings.");
+    let note = t!("Choose how RustSteam runs this game. Games handed off to Steam use Steam’s own settings.");
     let note_rect = paint::wrapped(ui.painter(), pos2(left, y), note, w::font(20.0 * s), f.t.text_dim, width, usize::MAX);
     y = note_rect.bottom() + 24.0 * s;
 

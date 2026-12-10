@@ -123,7 +123,7 @@ pub enum Action {
     JoinGame { app_id: model::AppId, connect: String },
     /// Switch the interface language (`"en"`, `"ru"`).
     SetLanguage(String),
-    /// Activate an installed theme by id, or `None` to use the default Aurora UI.
+    /// Activate an installed theme by id, or `None` to use the default RustSteam UI.
     ActivateTheme(Option<String>),
     /// Re-scan the themes folder and reload the active theme.
     ReloadThemes,

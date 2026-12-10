@@ -1,4 +1,4 @@
-// Friend Alerts: an example Aurora plugin.
+// Friend Alerts: an example RustSteam plugin.
 // Watches friends coming online / starting games and shows notifications.
 
 let recent = [];

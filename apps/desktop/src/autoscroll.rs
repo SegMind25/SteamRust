@@ -106,7 +106,7 @@ impl AutoScroll {
         let Some(anchor) = self.anchor else { return };
         ctx.request_repaint();
         ctx.set_cursor_icon(egui::CursorIcon::AllScroll);
-        let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("aurora-autoscroll")));
+        let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("ruststeam-autoscroll")));
         painter.circle(anchor, 14.0, Color32::from_black_alpha(170), Stroke::new(1.5, accent));
         painter.circle_filled(anchor, 2.5, Color32::WHITE);
         let arrow = |dir: Vec2| {
