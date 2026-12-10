@@ -2,7 +2,7 @@
 //! request/response helpers (runs cleanly even while `launch.rs` unit tests
 //! have an unrelated Linux compile issue on origin/main).
 //!
-//! Ported from upstream SteamInRust (PR #101 & PR #107 by madonchik123).
+//! Ported from upstream (PR #101 & PR #107).
 
 use client::feed::{Post, PostKind, fill_from_details, parse_activity, parse_explore, status_answer, status_request};
 

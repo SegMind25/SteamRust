@@ -390,7 +390,7 @@ mod legacy_tests {
                 }
             });
 
-            let dir = std::env::temp_dir().join(format!("sir-ws-http-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("ruststeam-ws-http-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let url = format!("http://{addr}/item.bin");
             let res = legacy_item(&url, r"sub\mod.pak", &[], &dir).await;
@@ -524,7 +524,7 @@ mod tests {
 
     #[test]
     fn record_round_trips() {
-        let dir = std::env::temp_dir().join(format!("sir-ws-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-ws-{}", std::process::id()));
         let mut r = Record { installed: BTreeMap::new() };
         r.installed.insert(42, Installed { size: 10, updated: 5, manifest: 7, subscribed_by: 9 });
         r.save(&dir, 477160).unwrap();
@@ -537,7 +537,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn rejects_symlinked_workshop_content_dir() {
-        let root = std::env::temp_dir().join(format!("sir-ws-sym-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-ws-sym-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let ws = root.join("workshop");
         let outside = root.join("outside");

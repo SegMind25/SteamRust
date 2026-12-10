@@ -766,7 +766,7 @@ pub struct Notifications {
 
 /// Who can see a part of your profile: 1 only you, 2 friends, 3 everyone.
 /// Comments: 0 friends, 1 everyone, 2 nobody.
-/// Adapted from upstream SteamInRust PR #74 by madonchik123.
+/// Adapted from upstream PR #74.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ProfilePrivacy {
     pub profile: u8,
@@ -779,7 +779,7 @@ pub struct ProfilePrivacy {
 }
 
 /// A profile item you own (background, frame...).
-/// Adapted from upstream SteamInRust PR #74 / #101 by madonchik123.
+/// Adapted from upstream PR #74 / #101.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ProfileItemChoice {
     pub id: u64,
@@ -798,7 +798,7 @@ pub struct ProfileItemChoice {
 }
 
 /// Your profile as Steam's Edit Profile pages show it.
-/// Adapted from upstream SteamInRust PR #74 / #101 by madonchik123.
+/// Adapted from upstream PR #74 / #101.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ProfileEdit {
     pub persona_name: String,
@@ -832,7 +832,7 @@ pub struct ProfileEdit {
 }
 
 /// Which part of the profile a save was for.
-/// Adapted from upstream SteamInRust PR #74 / #101 by madonchik123.
+/// Adapted from upstream PR #74 / #101.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ProfileSave {
     Info,

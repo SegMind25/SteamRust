@@ -503,7 +503,7 @@ fn quiet(cmd: &mut Command) -> &mut Command {
 }
 
 fn data_dir() -> PathBuf {
-    let dir = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").map(|d| d.data_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from("."));
+    let dir = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam").map(|d| d.data_dir().to_path_buf()).unwrap_or_else(|| PathBuf::from("."));
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

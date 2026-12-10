@@ -179,3 +179,23 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
 .statusbar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: var(--s-12); padding-block: var(--s-2); font: 700 var(--t-xs)/1 var(--font); color: var(--text-dim); }
 .statusbar nav { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .statusbar a:hover { color: var(--text); }
+
+/* RustSteam pixel art: the app's palette and font, square corners, hard shadows. */
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/PixelifySans-Medium.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/PixelifySans-Bold.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+:root {
+  --bg: #1A1C2C; --chrome: #14151F; --surface: #262B44; --surface-hover: #333C57; --raised: #29304A;
+  --border: #566C86; --text: #F4F4F4; --text-dim: #94B0C2;
+  --active: #41A6F6; --active-bg: rgba(65, 166, 246, .15); --play: #38B764;
+  --brand: #EF7D57; --brand-hover: #FFCD75; --brand-press: #B13E53; --on-brand: #1A1C2C; --danger: #B13E53;
+  --font: "Pixelify Sans", "Geist", system-ui, sans-serif;
+  --radius: 0px; --radius-sm: 0px;
+  --shadow-popup: 6px 6px 0 rgba(0, 0, 0, .8);
+}
+*, *::before, *::after { border-radius: 0 !important; }
+.card, .window, .btn, .pill, .chip, .term, .dl > a, .news > a, .hero-art img { border: 2px solid var(--border); box-shadow: 4px 4px 0 rgba(0, 0, 0, .55); }
+.btn-brand { border-color: var(--brand-press); }
+.btn:hover, .pill:hover, .dl > a:hover, .news > a:hover { border-color: var(--brand-hover); }
+.btn:active, .pill:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.brand svg, .src svg { image-rendering: pixelated; }
+h1, h2, h3, .brand { letter-spacing: .02em; }

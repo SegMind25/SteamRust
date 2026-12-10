@@ -53,18 +53,18 @@ fn fallback_config_dir() -> PathBuf {
     {
         // SAFETY: `getuid()` has no preconditions and never fails.
         let uid = unsafe { libc::getuid() };
-        PathBuf::from(format!("/tmp/steaminrust-{uid}"))
+        PathBuf::from(format!("/tmp/ruststeam-{uid}"))
     }
     #[cfg(windows)]
     {
         std::env::var_os("LOCALAPPDATA")
             .filter(|v| !v.is_empty())
-            .map(|base| PathBuf::from(base).join("SteamInRust"))
-            .unwrap_or_else(|| std::env::temp_dir().join("SteamInRust"))
+            .map(|base| PathBuf::from(base).join("RustSteam"))
+            .unwrap_or_else(|| std::env::temp_dir().join("RustSteam"))
     }
     #[cfg(not(any(unix, windows)))]
     {
-        std::env::temp_dir().join("SteamInRust")
+        std::env::temp_dir().join("RustSteam")
     }
 }
 
@@ -75,11 +75,11 @@ fn resolve_config_dir(primary: Option<PathBuf>) -> PathBuf {
 }
 
 pub fn config_dir() -> PathBuf {
-    resolve_config_dir(directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").map(|d| d.config_dir().to_path_buf()))
+    resolve_config_dir(directories::ProjectDirs::from("dev", "RustSteam", "RustSteam").map(|d| d.config_dir().to_path_buf()))
 }
 
 pub(crate) fn ensure_private_dir(dir: &Path) -> std::io::Result<()> {
-    let base = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust")
+    let base = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam")
         .map(|d| d.config_dir().to_path_buf())
         .unwrap_or_else(fallback_config_dir);
     ensure_private_dir_at(dir, Some(&base))
@@ -422,7 +422,7 @@ trait SecretBackend {
 mod secrets {
     use super::SecretBackend;
 
-    const SERVICE: &str = "dev.SteamInRust.SteamInRust";
+    const SERVICE: &str = "dev.RustSteam.RustSteam";
 
     pub struct OsKeyring;
 
@@ -610,7 +610,7 @@ mod tests {
     #[test]
     fn write_private_uses_excl_temp_and_0700_0600_perms() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("sir-store-sec-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-store-sec-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let sub = dir.join("cfg").join("offline").join("123");
         std::fs::create_dir_all(&sub).unwrap();
@@ -643,10 +643,10 @@ mod tests {
         crate::offline::write(&off, &vec![1u32, 2, 3]);
         assert_eq!(std::fs::metadata(&off).unwrap().permissions().mode() & 0o777, 0o600);
 
-        // Verify config_dir fallback never returns "." and enforces 0700 `/tmp/steaminrust-<uid>`!
+        // Verify config_dir fallback never returns "." and enforces 0700 `/tmp/ruststeam-<uid>`!
         let fb = resolve_config_dir(None);
         let uid = unsafe { libc::getuid() };
-        assert_eq!(fb, PathBuf::from(format!("/tmp/steaminrust-{uid}")));
+        assert_eq!(fb, PathBuf::from(format!("/tmp/ruststeam-{uid}")));
         assert_eq!(std::fs::metadata(&fb).unwrap().permissions().mode() & 0o777, 0o700);
 
         let _ = std::fs::remove_dir_all(&dir);
@@ -711,7 +711,7 @@ mod tests {
     }
 
     fn temp_store_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("sir-store-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-store-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

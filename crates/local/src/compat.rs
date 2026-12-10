@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_installdir_and_install_path() {
-        let root = std::env::temp_dir().join(format!("sir-compat-unsafe-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-compat-unsafe-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let apps = root.join("steamapps");
         let common = apps.join("common");
@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn prefix_dir_prefers_pfx_and_falls_back_to_compatdata() {
-        let root = std::env::temp_dir().join(format!("sir-compat-prefix-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-compat-prefix-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let install_dir = root.join("steamapps").join("common").join("SomeGame");
         std::fs::create_dir_all(&install_dir).unwrap();

@@ -2062,7 +2062,7 @@ mod tests {
 
     #[test]
     fn refuses_dotdot_traversal_and_unlinks_symlink_without_deleting_target() {
-        let lib = std::env::temp_dir().join(format!("sir-uninstall-sec-{}", std::process::id()));
+        let lib = std::env::temp_dir().join(format!("ruststeam-uninstall-sec-{}", std::process::id()));
         let _ = fs::remove_dir_all(&lib);
         let apps = lib.join("steamapps");
         let common = apps.join("common");
@@ -2092,7 +2092,7 @@ mod tests {
 
         #[cfg(unix)]
         {
-            let outside = std::env::temp_dir().join(format!("sir-uninstall-ext-{}", std::process::id()));
+            let outside = std::env::temp_dir().join(format!("ruststeam-uninstall-ext-{}", std::process::id()));
             let _ = fs::remove_dir_all(&outside);
             fs::create_dir_all(&outside).unwrap();
             let victim = outside.join("victim.txt");
@@ -2627,7 +2627,7 @@ mod cached_read_tests {
     #[test]
     fn rereads_only_when_the_file_changes() {
         static CACHE: std::sync::Mutex<Option<std::collections::HashMap<PathBuf, (Option<std::time::SystemTime>, u64, String)>>> = std::sync::Mutex::new(None);
-        let dir = std::env::temp_dir().join(format!("sir-cached-read-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-cached-read-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("a.acf");
         fs::write(&path, "one").unwrap();

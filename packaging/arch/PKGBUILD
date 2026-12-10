@@ -18,9 +18,7 @@ optdepends=('steam: Proton, and the windowless Steam host for Steam-DRM, native 
             'ffmpeg: store trailers'
             'libpulse: store trailer sound')
 provides=('ruststeam')
-# The package was called steamonrust-bin before the rename: pacman swaps it.
-conflicts=('ruststeam' 'steamonrust-bin' 'steamonrust')
-replaces=('steamonrust-bin')
+conflicts=('ruststeam')
 options=('!strip' '!debug')
 source=("RustSteam-Linux-x86_64-${_tag#v}.tar.gz::$url/releases/download/$_tag/RustSteam-Linux-x86_64.tar.gz")
 sha256sums=('SKIP')
@@ -54,7 +52,7 @@ package() {
     install -Dm644 icon-256.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/ruststeam.png"
   fi
   # StartupWMClass is the window's app id, which still names the settings
-  # folder (SteamInRust) so settings carry over.
+  # folder (RustSteam) so settings carry over.
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/ruststeam.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -65,6 +63,6 @@ Exec=ruststeam
 Icon=ruststeam
 Terminal=false
 Categories=Game;
-StartupWMClass=SteamInRust
+StartupWMClass=RustSteam
 DESKTOP
 }

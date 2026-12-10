@@ -191,7 +191,7 @@ mod tests {
 
     #[test]
     fn finds_app_id_for_exe() {
-        let root = std::env::temp_dir().join(format!("sir-shortcuts-appid-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-shortcuts-appid-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let cfg = root.join("userdata").join("99").join("config");
         std::fs::create_dir_all(&cfg).unwrap();

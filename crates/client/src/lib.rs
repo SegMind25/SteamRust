@@ -607,7 +607,7 @@ pub enum Event {
     /// A game has been asked to launch and is preparing (workshop/cloud/host startup).
     GameLaunching { app_id: AppId },
     GameStarted { app_id: AppId },
-    /// The `STEAMINRUST_IPC` value for a game started by hand ([`Command::AttachGame`]).
+    /// The `RUSTSTEAM_IPC` value for a game started by hand ([`Command::AttachGame`]).
     GameAttached { app_id: AppId, env: String },
     /// A game asked for Steam's overlay (see `ipc::protocol::Request::Overlay`
     /// for `dialog` and `target`): RustSteam's overlay should open there.

@@ -260,7 +260,7 @@ enum PageShowcase<'a> {
 fn guide(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, g: &model::PageGuide) {
     let row = ui.horizontal_top(|ui| {
         if !g.image.is_empty() {
-            let sized = format!("{}#sir-fit=contain,256x256", g.image);
+            let sized = format!("{}#ruststeam-fit=contain,256x256", g.image);
             w::picture_fit_width(ui, t, &sized, 160.0, 160.0, 240.0);
         } else {
             let (rect, _) = ui.allocate_exact_size(vec2(160.0, 160.0), Sense::hover());
@@ -393,7 +393,7 @@ fn my_workshop(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, ws: &model::PageWorkshop) 
                 // split across the items lines up as one picture.
                 // Steam may return strips over 30,000 pixels tall. Decode
                 // them to a bounded texture before uploading to the GPU.
-                let sized = format!("{}#sir-fit=contain,256x512", item.image);
+                let sized = format!("{}#ruststeam-fit=contain,256x512", item.image);
                 if w::picture_fit_width(ui, t, &sized, each, 420.0, 240.0).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     open = Some(item.id);
                 }

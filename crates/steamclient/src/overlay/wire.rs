@@ -489,7 +489,7 @@ pub fn read_message(r: &mut impl Read) -> io::Result<Vec<u8>> {
 mod tests {
     #[test]
     fn overlay_address_under_proton() {
-        assert_eq!(super::pipe_name(r"\\.\pipe\steaminrust-1-ab"), r"\\.\pipe\steaminrust-1-ab-overlay");
+        assert_eq!(super::pipe_name(r"\\.\pipe\ruststeam-1-ab"), r"\\.\pipe\ruststeam-1-ab-overlay");
         assert_eq!(super::pipe_name("tcp:127.0.0.1:4000/4001"), "tcp:127.0.0.1:4001");
         assert_eq!(super::ipc_addr("127.0.0.1:4000/4001"), "127.0.0.1:4000");
         assert_eq!(super::ipc_addr("127.0.0.1:4000"), "127.0.0.1:4000");

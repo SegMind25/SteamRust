@@ -1,5 +1,4 @@
-//! The wishlist's order ("Your rank"), ported from upstream work by
-//! `madonchik123` (PR #108 `95c9dcc`).
+//! The wishlist's order ("Your rank").
 //!
 //! Each game has a priority (1 is the top; 0 means not ranked yet, so it goes
 //! after the ranked ones, oldest first). Moving a game renumbers the list and

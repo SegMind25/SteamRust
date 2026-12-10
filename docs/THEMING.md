@@ -28,11 +28,11 @@ RustSteam discovers installed themes inside your platform config directory:
 
 | Platform | Themes Directory (`<config_dir>/themes/<id>/`) | Saved Theme Option Data |
 | --- | --- | --- |
-| **Linux** | `~/.config/steaminrust/themes/<id>/` | `~/.config/steaminrust/theme-data/<id>.json` |
-| **macOS** | `~/Library/Application Support/dev.SteamInRust.SteamInRust/themes/<id>/` | `~/Library/Application Support/dev.SteamInRust.SteamInRust/theme-data/<id>.json` |
-| **Windows** | `%APPDATA%\SteamInRust\SteamInRust\config\themes\<id>\` | `%APPDATA%\SteamInRust\SteamInRust\config\theme-data\<id>.json` |
+| **Linux** | `~/.config/ruststeam/themes/<id>/` | `~/.config/ruststeam/theme-data/<id>.json` |
+| **macOS** | `~/Library/Application Support/dev.RustSteam.RustSteam/themes/<id>/` | `~/Library/Application Support/dev.RustSteam.RustSteam/theme-data/<id>.json` |
+| **Windows** | `%APPDATA%\RustSteam\RustSteam\config\themes\<id>\` | `%APPDATA%\RustSteam\RustSteam\config\theme-data\<id>.json` |
 
-RustSteam retains the existing SteamInRust settings directory. On Linux, `XDG_CONFIG_HOME` overrides `~/.config` when set.
+RustSteam retains the existing RustSteam settings directory. On Linux, `XDG_CONFIG_HOME` overrides `~/.config` when set.
 
 A theme package contains:
 

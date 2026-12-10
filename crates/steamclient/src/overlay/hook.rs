@@ -2,7 +2,7 @@
 //! jump to ours, and keep a "trampoline" (the moved instructions plus a jump
 //! back) to call the original.
 //!
-//! Adapted from upstream SteamInRust PR #112 by madonchik123.
+//! Adapted from upstream PR #112.
 
 use std::ffi::c_void;
 

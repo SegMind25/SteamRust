@@ -145,7 +145,7 @@ pub enum ImageState {
 /// loader): a few steps, so a picture drawn at slightly different sizes
 /// shares one texture.
 const STEPS: [u32; 11] = [64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048];
-const SIZED: &str = "#sir-fit=";
+const SIZED: &str = "#ruststeam-fit=";
 pub const BLUR_BOTTOM_SUFFIX: &str = ",blur-bottom";
 /// A sized picture blurred all over (a "frosted glass" backdrop).
 pub const BLUR_SUFFIX: &str = ",blur";
@@ -155,7 +155,7 @@ fn step(px: f32) -> Option<u32> {
 }
 
 /// `url` with the size it's drawn at (`px`, in pixels), so the picture is
-/// decoded at that size instead of in full: `<url>#sir-fit=<cover|contain>,<w>x<h>`.
+/// decoded at that size instead of in full: `<url>#ruststeam-fit=<cover|contain>,<w>x<h>`.
 /// Animations, unknown formats and very large draws keep the plain URL.
 pub fn sized_url(url: &str, px: Vec2, cover: bool) -> String {
     let path = url.split(['?', '#']).next().unwrap_or(url).as_bytes();

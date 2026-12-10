@@ -428,8 +428,8 @@ impl Endpoint {
             return false;
         }
         self.ensure_peer(to);
-        let sir_connected = self.peers.lock().unwrap().get(&to).is_some_and(|p| p.addr.is_some());
-        if !sir_connected {
+        let peer_connected = self.peers.lock().unwrap().get(&to).is_some_and(|p| p.addr.is_some());
+        if !peer_connected {
             let sent = self.jingle.lock().unwrap().send(to, channel, rel, data);
             if sent {
                 self.flush_official();

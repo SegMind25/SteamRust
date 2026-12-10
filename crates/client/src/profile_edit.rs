@@ -3,7 +3,7 @@
 //! avatar, profile items you own (backgrounds, mini profile backgrounds,
 //! avatar frames, animated avatars), themes, and featured badge.
 //!
-//! Adapted from upstream SteamInRust PR #74 / #101 by madonchik123.
+//! Adapted from upstream PR #74 / #101.
 //!
 //! The current values come from the edit page's own data; saving uses the
 //! same steamcommunity.com calls as the page, and items, themes, and the

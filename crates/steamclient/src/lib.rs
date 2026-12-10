@@ -7,11 +7,11 @@
 //! exports for callbacks (`Steam_BGetCallback`, `Steam_GetAPICallResult`…).
 //!
 //! RustSteam points that registry value at this DLL for games it starts
-//! (games without anti-cheat only) and gives them `STEAMINRUST_IPC`, the pipe
+//! (games without anti-cheat only) and gives them `RUSTSTEAM_IPC`, the pipe
 //! and token to reach the app. This DLL answers the game from what the app
 //! sends over that pipe.
 //!
-//! Loaded into any other process (no `STEAMINRUST_IPC`, e.g. a game the
+//! Loaded into any other process (no `RUSTSTEAM_IPC`, e.g. a game the
 //! official Steam client started while the registry pointed here), it
 //! loads Valve's real steamclient from the Steam folder and forwards every
 //! export to it, so such games (and their anti-cheat) talk to real Steam.

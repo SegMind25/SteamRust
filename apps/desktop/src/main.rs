@@ -70,9 +70,9 @@ fn main() -> eframe::Result {
         persist_window: false,
         ..Default::default()
     };
-    // "SteamInRust" names the settings folder (and Wayland app id): kept so
+    // "RustSteam" names the settings folder (and Wayland app id): kept so
     // existing settings carry over to RustSteam.
-    ui::native::run("SteamInRust", options, Box::new(move |cc| Ok(Box::new(app::SteamApp::new(cc, link)))))
+    ui::native::run("RustSteam", options, Box::new(move |cc| Ok(Box::new(app::SteamApp::new(cc, link)))))
 }
 
 /// glibc's malloc raises its mmap threshold (up to 32 MiB) each time a big

@@ -11,12 +11,12 @@ use serde::{Deserialize, Serialize};
 
 /// Environment variable with `<pipe name>|<token>`, set only for games
 /// RustSteam starts with its own steamclient.
-pub const ENV_IPC: &str = "STEAMINRUST_IPC";
+pub const ENV_IPC: &str = "RUSTSTEAM_IPC";
 /// Lobby chat messages starting with this are RustSteam's own (P2P
 /// set-up between players), never shown to the game.
 pub const SIGNAL_PREFIX: &[u8] = b"\0SIR-P2P\0";
 /// Optional log file for the DLL.
-pub const ENV_LOG: &str = "STEAMINRUST_STEAMCLIENT_LOG";
+pub const ENV_LOG: &str = "RUSTSTEAM_STEAMCLIENT_LOG";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Envelope {

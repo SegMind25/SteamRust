@@ -133,7 +133,7 @@ pub fn load(steam_root: Option<PathBuf>) -> Result<LocalState> {
 
 fn dirs() -> Option<directories::ProjectDirs> {
     // The names the app's other settings folders use.
-    directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust")
+    directories::ProjectDirs::from("dev", "RustSteam", "RustSteam")
 }
 
 /// Where games and Steam's caches go when no Steam is installed (a folder
@@ -638,7 +638,7 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_installdir_in_appmanifest() {
-        let lib = std::env::temp_dir().join(format!("sir-local-manifest-{}", std::process::id()));
+        let lib = std::env::temp_dir().join(format!("ruststeam-local-manifest-{}", std::process::id()));
         let _ = fs::remove_dir_all(&lib);
         let apps = lib.join("steamapps");
         fs::create_dir_all(apps.join("common")).unwrap();
@@ -666,7 +666,7 @@ mod tests {
 
     #[test]
     fn reads_launch_options_from_localconfig() {
-        let root = std::env::temp_dir().join(format!("sir-local-launchopts-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-local-launchopts-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let cfg = root.join("userdata").join("42").join("config");
         fs::create_dir_all(&cfg).unwrap();
@@ -693,7 +693,7 @@ mod tests {
 
     #[test]
     fn sync_updates_stale_mount_in_place_by_contentid() {
-        let base = std::env::temp_dir().join(format!("sir-local-sync-remount-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-local-sync-remount-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let root = base.join("Steam");
         let mounted_lib = base.join("sdb1").join("SteamLibrary");
@@ -737,7 +737,7 @@ mod tests {
 
     #[test]
     fn sync_appends_new_library_without_clobbering_existing() {
-        let base = std::env::temp_dir().join(format!("sir-local-sync-append-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-local-sync-append-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let root = base.join("Steam");
         let existing_lib = base.join("lib1");

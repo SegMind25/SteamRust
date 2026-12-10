@@ -4,7 +4,7 @@ Measured on 8 November 2026 on one PC, signed in to the same account, on the
 same network. Every number is the **median of 5 runs**, with the range of the
 runs in brackets. The measuring scripts and raw results were removed from the
 repo to keep it all Rust; they're kept in its history at
-[`tools/bench/` (commit 29d9fa1)](https://github.com/madonchik123/SteamInRust/tree/29d9fa1/tools/bench).
+`tools/bench/` (commit 29d9fa1).
 
 | Metric | Steam | RustSteam |
 |---|---|---|
@@ -64,7 +64,7 @@ Both sign in automatically with the saved account. Steam's "always show the
 account picker" option was switched off for the runs and switched back on
 afterwards.
 
-**Start-up time.** The harness ([`bench.py`](https://github.com/madonchik123/SteamInRust/blob/29d9fa1/tools/bench/bench.py)) places a
+**Start-up time.** The harness (`bench.py`) places a
 black backdrop at a fixed 1280×800 spot and starts the client. Every client
 window that appears is moved into that spot and kept on top, with the main
 window resized to 1280×800. It then grabs that region about 30 times a second
@@ -99,7 +99,7 @@ processes:
 Steam's processes are steam.exe and steamwebhelper.exe. SteamService.exe runs
 as a Windows service and isn't counted. RustSteam is the single ruststeam.exe.
 
-**Opening pages** ([`nav.py`](https://github.com/madonchik123/SteamInRust/blob/29d9fa1/tools/bench/nav.py)). With the client idle on
+**Opening pages** (`nav.py`). With the client idle on
 the library, the harness clicks the Store tab, the first game in the library list (the same game in both) and the Friends & Chat button. The clock
 starts on the mouse-button release, since both clients act on release. Both
 clients open Friends & Chat as a separate window, and that window is what gets
@@ -134,8 +134,7 @@ everything was measured again. The numbers above come from that second run.
 
 ## Videos
 
-The upstream Aurora project recorded comparison videos for these runs; they
-are not part of RustSteam's repository.
+Comparison videos of these runs are not part of this repository.
 The RustSteam take in the race video took 5.1 s, against a median of 10.0 s;
 the end card shows the medians.
 
@@ -147,7 +146,7 @@ because both sign-in screens show the account name. The feature tour uses
 ## Reproduce
 
 The scripts live in the repo's history: check out
-[`tools/bench/` at commit 29d9fa1](https://github.com/madonchik123/SteamInRust/tree/29d9fa1/tools/bench), build the app with
+`tools/bench/` at commit 29d9fa1, build the app with
 `cargo build --release -p ruststeam`, and run `bash tools/bench/full.sh`. It runs
 the 5 start-up rounds, the click tests and the recordings, and needs Python 3.
 `python -I tools/bench/analyze.py` then prints the table. The failed-connection check described under

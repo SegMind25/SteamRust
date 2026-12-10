@@ -3,7 +3,7 @@
 //! egui's own image loader decodes every picture in full (a 600×900 library
 //! capsule is 2.2 MB as a texture, drawn at ~190×280) and starts a thread
 //! per picture, so opening a page full of art decoded dozens at once. The
-//! widgets ask for `<url>#sir-fit=<cover|contain>,<w>x<h>` (see
+//! widgets ask for `<url>#ruststeam-fit=<cover|contain>,<w>x<h>` (see
 //! `ui::widgets::sized_url`); this loader reads the picture's bytes through
 //! the normal (disk-cached) bytes loader, decodes and shrinks it on a small
 //! pool, and keeps the result only until it's on the GPU.
@@ -391,11 +391,11 @@ mod tests {
         let wrapped = inline_url(url, 900.0, 700.0, 1.0);
         assert_eq!(ui::widgets::parse_sized(&wrapped), Some((url, false, 1024, 768)));
 
-        // HiDPI scales stay capped at 1600x1200 (step -> 2048x1536) instead of dropping #sir-fit.
+        // HiDPI scales stay capped at 1600x1200 (step -> 2048x1536) instead of dropping #ruststeam-fit.
         let hidpi = inline_url(url, 900.0, 1200.0, 3.0);
         assert_eq!(ui::widgets::parse_sized(&hidpi), Some((url, false, 2048, 1536)));
 
-        // Zero/tiny widths clamp cleanly without dropping #sir-fit.
+        // Zero/tiny widths clamp cleanly without dropping #ruststeam-fit.
         let zero = inline_url("https://cdn.example/shot.jpg", 0.0, 700.0, 1.0);
         assert_eq!(ui::widgets::parse_sized(&zero), Some(("https://cdn.example/shot.jpg", false, 64, 768)));
 

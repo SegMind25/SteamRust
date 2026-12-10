@@ -26,7 +26,7 @@ fn ffmpeg() -> Option<&'static (String, bool)> {
     static FOUND: OnceLock<Option<(String, bool)>> = OnceLock::new();
     FOUND
         .get_or_init(|| {
-            let bin = std::env::var("STEAMINRUST_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+            let bin = std::env::var("RUSTSTEAM_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
             let out = Command::new(&bin).args(["-hide_banner", "-version"]).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
             let text = String::from_utf8_lossy(&out.stdout);
             let fps_mode = has_fps_mode(text.lines().next().unwrap_or_default());

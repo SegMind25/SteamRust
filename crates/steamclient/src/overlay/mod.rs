@@ -150,7 +150,7 @@ pub fn start() {
         use std::sync::Once;
         static ONCE: Once = Once::new();
         ONCE.call_once(|| {
-            if std::env::var_os("STEAMINRUST_NO_INGAME_OVERLAY").is_some()
+            if std::env::var_os("RUSTSTEAM_NO_INGAME_OVERLAY").is_some()
                 || std::env::var("RUSTSTEAM_DISABLE_OVERLAY").ok().as_deref() == Some("1")
             {
                 crate::log!("overlay: disabled for this launch");
@@ -164,7 +164,7 @@ pub fn start() {
                 crate::log!("overlay: the app has no overlay socket");
                 return;
             }
-            let _ = std::thread::Builder::new().name("sir-overlay".into()).spawn(move || {
+            let _ = std::thread::Builder::new().name("ruststeam-overlay".into()).spawn(move || {
                 // Install DXGI (D3D11 + D3D12) up front, and probe any already-loaded
                 // D3D9 / D3D12 / OpenGL / Vulkan modules; `shared::run` keeps polling
                 // for late-loaded graphics DLLs until one renderer hooks a frame.
@@ -401,7 +401,7 @@ mod shared {
         let mut reader = stream.try_clone()?;
         let done = Arc::new(AtomicBool::new(false));
         let flag = done.clone();
-        let read = std::thread::Builder::new().name("sir-overlay-read".into()).spawn(move || {
+        let read = std::thread::Builder::new().name("ruststeam-overlay-read".into()).spawn(move || {
             let r: std::io::Result<()> = (|| loop {
                 handle(&wire::read_message(&mut reader)?)?;
             })();

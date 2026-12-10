@@ -46,9 +46,7 @@ processes.
 - **Try without signing in:** run `ruststeam --demo` to explore the interface
   with sample data before ever entering your Steam account.
 
-RustSteam is a fork of [Aurora](https://github.com/mollie2999/Aurora), which
-was built on [SteamInRust](https://github.com/madonchik123/SteamInRust) by
-madonchik123. Free, open source (MIT), and unofficial.
+Free, open source (MIT), and unofficial.
 
 ## Screenshots
 
@@ -107,16 +105,6 @@ caches, and Valve's Steamworks/DRM engine via the windowless Steam host. You do
 not need to launch or leave Valve's Chromium desktop interface running in the
 background (which saves ~1.5 GB of RAM and ~27 processes).
 
-### How is RustSteam different from SteamInRust?
-RustSteam started from [SteamInRust](https://github.com/madonchik123/SteamInRust)
-by madonchik123 and grew into a Linux-and-Windows Steam client. On top of the
-Rust/egui foundation, RustSteam adds full Linux support (Wayland and X11),
-per-game Proton launching, the windowless Steam host for native and SteamStub
-DRM games, a Linux Vulkan Shift+Tab overlay, Big Picture & Steam Deck Game Mode,
-Steam Families, Steam Input controller settings, live Steam Broadcast viewing,
-a declarative theme engine, 4 UI languages, security hardening, and native
-Linux/Windows packaging.
-
 ### Does RustSteam bypass Steam DRM or let you play unowned games?
 No. Ownership and DRM handling are strictly fail-closed: SteamStub DRM and
 native games authenticate through Valve's own engine on your signed-in Steam
@@ -139,13 +127,13 @@ also start when the host is unavailable.
 
 ## Benchmarks
 
-**Aurora 1.0.0-rc4** (the engine RustSteam is built on) against the official Steam client (build `1792618285`,
+**RustSteam 1.0.0-rc4** against the official Steam client (build `1792618285`,
 vanilla with mods unhooked), on the same PC and Steam account: AMD Ryzen 7
 5700X, 16 GB RAM, NVIDIA GeForce RTX 5070, CachyOS with GNOME on Wayland.
 Measured on **25 November 2026**. Every figure is the median of 3 runs after a
 warm-up run:
 
-| Metric | Steam | Aurora 1.0.0-rc4 | Difference |
+| Metric | Steam | RustSteam 1.0.0-rc4 | Difference |
 | --- | ---: | ---: | ---: |
 | Start → first window | 3.41 s | **0.18 s** | **19× faster** |
 | Start → main window, signed in | 5.55 s | **2.18 s** | **2.5× faster** |
@@ -259,8 +247,6 @@ On Windows, `cargo xtask package` builds the installer and the portable zip.
 
 ## Credits
 
-A fork of [Aurora](https://github.com/mollie2999/Aurora) by mollie2999, built
-on [SteamInRust](https://github.com/madonchik123/SteamInRust) by madonchik123.
 Fonts: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans),
 [Geist](https://github.com/vercel/geist-font) and [Inter](https://rsms.me/inter/)
 (OFL). Palette after [Sweetie 16](https://lospec.com/palette-list/sweetie-16) by

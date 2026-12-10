@@ -95,8 +95,8 @@ fn load(src: &str) -> HashMap<String, &'static str> {
         .into_iter()
         .filter_map(|(k, v)| {
             let s = v.as_str()?;
-            let owned = if s.contains("SteamInRust") {
-                s.replace("SteamInRust", BRAND)
+            let owned = if s.contains("RustSteam") {
+                s.replace("RustSteam", BRAND)
             } else {
                 s.to_string()
             };
@@ -108,15 +108,15 @@ fn load(src: &str) -> HashMap<String, &'static str> {
 /// The name the interface shows for the app.
 pub const BRAND: &str = "RustSteam";
 
-/// "SteamInRust" in interface text becomes [`BRAND`]. Each changed string is
+/// "RustSteam" in interface text becomes [`BRAND`]. Each changed string is
 /// built once and kept (there are only so many labels).
 fn rebrand(s: &'static str) -> &'static str {
-    if !s.contains("SteamInRust") {
+    if !s.contains("RustSteam") {
         return s;
     }
     static CACHE: OnceLock<std::sync::Mutex<HashMap<&'static str, &'static str>>> = OnceLock::new();
     let mut cache = CACHE.get_or_init(Default::default).lock().unwrap();
-    cache.entry(s).or_insert_with(|| Box::leak(s.replace("SteamInRust", BRAND).into_boxed_str()))
+    cache.entry(s).or_insert_with(|| Box::leak(s.replace("RustSteam", BRAND).into_boxed_str()))
 }
 
 fn strip_context(s: &str) -> &str {
@@ -139,8 +139,8 @@ pub fn tr_dyn(english: &str) -> String {
         return hit.to_string();
     }
     let raw = strip_context(english);
-    if raw.contains("SteamInRust") {
-        raw.replace("SteamInRust", BRAND)
+    if raw.contains("RustSteam") {
+        raw.replace("RustSteam", BRAND)
     } else {
         raw.to_string()
     }

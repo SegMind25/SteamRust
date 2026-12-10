@@ -1,5 +1,5 @@
 //! Store: search-as-you-type game suggestions for the Store search box,
-//! adapted from upstream work by `madonchik123` (PR #116 `918e2b2`).
+//! adapted from upstream work (PR #116 `918e2b2`).
 
 use super::{Load, Shared, Store, View};
 use egui::{CornerRadius, Margin, Rect, Sense, Stroke, Ui, pos2, vec2};

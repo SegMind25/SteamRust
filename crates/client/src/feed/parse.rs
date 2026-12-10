@@ -1,7 +1,7 @@
 //! Reading the feeds' HTML. Steam has no API for either, so this follows
 //! the pages' classes and keeps going when a part is missing.
 //!
-//! Ported from upstream SteamInRust (PR #101 by madonchik123).
+//! Ported from upstream (PR #101).
 
 use super::{Feed, Post, PostKind};
 use crate::hub::{decode, strip_tags};

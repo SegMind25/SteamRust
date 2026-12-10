@@ -2,7 +2,7 @@
 //! activity, the community-wide Explore feed, developers' news, and the
 //! games you play. Pictures use the games' own Steam CDN art.
 //!
-//! Ported and adapted from upstream SteamInRust (PR #101 by madonchik123).
+//! Ported and adapted from upstream (PR #101).
 
 use client::Event;
 use client::feed::{ExploreQuery, Feed, Post, PostKind, Section};

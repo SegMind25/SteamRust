@@ -92,7 +92,7 @@ impl Server {
         let (tx, rx) = mpsc::unbounded_channel();
         // Also the in-game overlay's pipe, which checks the same launch tokens.
         #[cfg(windows)]
-        let name = format!(r"\\.\pipe\steaminrust-{}-{}", std::process::id(), &random_hex()[..12]);
+        let name = format!(r"\\.\pipe\ruststeam-{}-{}", std::process::id(), &random_hex()[..12]);
         #[cfg(windows)]
         let task = {
             let t = tokens.clone();
@@ -187,7 +187,7 @@ impl Server {
         self.tokens.lock().unwrap().remove(token);
     }
 
-    /// Value for the game's `STEAMINRUST_IPC` variable.
+    /// Value for the game's `RUSTSTEAM_IPC` variable.
     pub fn env_value(&self, token: &str) -> String {
         format!("{}|{}", self.name, token)
     }

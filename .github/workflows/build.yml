@@ -120,7 +120,7 @@ jobs:
           Icon=ruststeam
           Terminal=false
           Categories=Game;
-          StartupWMClass=SteamInRust
+          StartupWMClass=RustSteam
           EOF
           sed -i 's/^ *//' "$root/usr/share/applications/ruststeam.desktop"
           cat > "$root/DEBIAN/control" <<EOF
@@ -256,7 +256,7 @@ jobs:
           $msys = "${{ steps.msys2.outputs.msys2-location }}"
           "$msys\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           # 32-bit MinGW for steamclient32.dll (32-bit games), see xtask.
-          "SIR_MINGW32=$msys\mingw32\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RUSTSTEAM_MINGW32=$msys\mingw32\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Rust (GNU toolchain)
         run: |

@@ -1,5 +1,5 @@
 //! The store's discovery queue and follow controls, adapted from upstream
-//! work by `madonchik123` (PR #62 `731cef2`): a dozen games picked for you,
+//! work (PR #62 `731cef2`): a dozen games picked for you,
 //! gone through one at a time, like Steam's.
 
 use model::{AppId, SteamId};

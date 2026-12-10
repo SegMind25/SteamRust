@@ -10,13 +10,13 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering, fence};
 
 /// Environment variable naming the file mapping (set only on Windows, for
 /// games started with our steamclient while the app reads pads).
-pub const ENV_PADS: &str = "STEAMINRUST_PADS";
+pub const ENV_PADS: &str = "RUSTSTEAM_PADS";
 /// `"1"` (or unset) = Steam Input enabled; `"0"` = disabled for this game.
-pub const ENV_STEAM_INPUT: &str = "STEAMINRUST_STEAM_INPUT";
+pub const ENV_STEAM_INPUT: &str = "RUSTSTEAM_STEAM_INPUT";
 /// Bitmask of enabled controller families (`FAMILY_*`, decimal or `0x` hex).
-pub const ENV_INPUT_FAMILIES: &str = "STEAMINRUST_INPUT_FAMILIES";
+pub const ENV_INPUT_FAMILIES: &str = "RUSTSTEAM_INPUT_FAMILIES";
 /// Encoded [`PadCalibration`] parameters for this launch.
-pub const ENV_INPUT_CALIBRATION: &str = "STEAMINRUST_INPUT_CFG";
+pub const ENV_INPUT_CALIBRATION: &str = "RUSTSTEAM_INPUT_CFG";
 
 pub const FAMILY_XBOX: u32 = 1 << 0;
 pub const FAMILY_PLAYSTATION: u32 = 1 << 1;
@@ -31,7 +31,7 @@ pub const SLOT_FAMILY_PLAYSTATION: u8 = 2;
 pub const SLOT_FAMILY_SWITCH_PRO: u8 = 3;
 pub const SLOT_FAMILY_GENERIC: u8 = 4;
 
-pub const SHM_PREFIX: &str = "Local\\sir-pads-";
+pub const SHM_PREFIX: &str = "Local\\ruststeam-pads-";
 pub const MAGIC: u32 = 0x3244_4150; // "PAD2"
 pub const SLOTS: usize = 4;
 /// A heartbeat older than this means the app stopped reading pads.
@@ -66,7 +66,7 @@ fn os_random_16() -> [u8; 16] {
     panic!("OS CSPRNG unavailable for pad mapping name")
 }
 
-/// Build an unguessable session-local mapping name: `Local\sir-pads-<pid>-<128-bit hex>`.
+/// Build an unguessable session-local mapping name: `Local\ruststeam-pads-<pid>-<128-bit hex>`.
 pub fn new_mapping_name(pid: u32) -> String {
     let random = os_random_16();
     let mut hex = String::with_capacity(32);
@@ -77,7 +77,7 @@ pub fn new_mapping_name(pid: u32) -> String {
     format!("{SHM_PREFIX}{pid}-{hex}")
 }
 
-/// Only accept single-segment `Local\sir-pads-<alnum/hyphen>` names (no NULs, `\`, `/`, or `..`).
+/// Only accept single-segment `Local\ruststeam-pads-<alnum/hyphen>` names (no NULs, `\`, `/`, or `..`).
 pub fn valid_mapping_name(name: &str) -> bool {
     let Some(rest) = name.strip_prefix(SHM_PREFIX) else {
         return false;
@@ -642,22 +642,22 @@ mod tests {
         let n1 = new_mapping_name(4242);
         let n2 = new_mapping_name(4242);
         assert_ne!(n1, n2, "random 128-bit suffix must differ across calls");
-        let suffix = n1.strip_prefix("Local\\sir-pads-4242-").expect("expected Local\\sir-pads-<pid>-<hex>");
+        let suffix = n1.strip_prefix("Local\\ruststeam-pads-4242-").expect("expected Local\\ruststeam-pads-<pid>-<hex>");
         assert_eq!(suffix.len(), 32);
         assert!(suffix.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()));
         assert!(valid_mapping_name(&n1));
-        assert!(valid_mapping_name("Local\\sir-pads-test-1234"));
+        assert!(valid_mapping_name("Local\\ruststeam-pads-test-1234"));
 
         for bad in [
             "",
-            "Local\\sir-pads-",
-            "Global\\sir-pads-4242-0123456789abcdef0123456789abcdef",
-            "sir-pads-4242-0123456789abcdef0123456789abcdef",
+            "Local\\ruststeam-pads-",
+            "Global\\ruststeam-pads-4242-0123456789abcdef0123456789abcdef",
+            "ruststeam-pads-4242-0123456789abcdef0123456789abcdef",
             "Local\\evil-pads-4242",
-            "Local\\sir-pads-4242\\nested",
-            "Local\\sir-pads-..\\escape",
-            "Local\\sir-pads-4242\0extra",
-            "Local\\sir-pads-4242 space",
+            "Local\\ruststeam-pads-4242\\nested",
+            "Local\\ruststeam-pads-..\\escape",
+            "Local\\ruststeam-pads-4242\0extra",
+            "Local\\ruststeam-pads-4242 space",
         ] {
             assert!(!valid_mapping_name(bad), "expected {bad:?} to be rejected");
         }
@@ -677,7 +677,7 @@ mod tests {
         }
 
         let wide = |s: &str| -> Vec<u16> { s.encode_utf16().chain([0]).collect() };
-        let squat_name = format!("Local\\sir-pads-squat-{}", std::process::id());
+        let squat_name = format!("Local\\ruststeam-pads-squat-{}", std::process::id());
         let size = std::mem::size_of::<Shared>();
         let squatter = unsafe { CreateFileMappingW(-1, std::ptr::null(), 0x04, 0, size as u32, wide(&squat_name).as_ptr()) };
         assert!(!squatter.is_null());
@@ -701,11 +701,11 @@ mod tests {
         // Random Shm::create() round-trips through open_shm.
         let rand_shm = Shm::create().expect("random Shm::create");
         assert!(valid_mapping_name(rand_shm.name()));
-        let opened = open_shm_with_error(rand_shm.name()).expect("open_shm accepts valid Local\\sir-pads- name");
+        let opened = open_shm_with_error(rand_shm.name()).expect("open_shm accepts valid Local\\ruststeam-pads- name");
         assert!(opened.writable);
         assert_eq!(opened.shared.magic.load(Ordering::Acquire), MAGIC);
 
-        assert!(open_shm("Global\\sir-pads-1234").is_none());
+        assert!(open_shm("Global\\ruststeam-pads-1234").is_none());
         assert!(open_shm("Local\\other-1234").is_none());
     }
 

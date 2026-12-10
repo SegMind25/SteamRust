@@ -429,7 +429,7 @@ fn pe_is_64bit(path: &Path) -> Option<bool> {
 /// `steamclient32.dll`; while developing, also the cargo i686 build output
 /// (`target/i686-pc-windows-gnu/<profile>/steamclient.dll`).
 pub fn steamclient_dll(is64: bool) -> Option<PathBuf> {
-    let var = if is64 { "STEAMINRUST_STEAMCLIENT64" } else { "STEAMINRUST_STEAMCLIENT32" };
+    let var = if is64 { "RUSTSTEAM_STEAMCLIENT64" } else { "RUSTSTEAM_STEAMCLIENT32" };
     if let Some(p) = std::env::var_os(var).map(PathBuf::from) {
         return (pe_is_64bit(&p) == Some(is64)).then_some(p);
     }
@@ -572,7 +572,7 @@ pub fn spawn_with_steamclient(app: &OwnedApp, install_dir: &Path, args: &LaunchA
     for (k, v) in steam_input_env_vars(ctrl_override, &ctrl_settings, pads) {
         cmd.env(k, v);
     }
-    if let Some(log) = std::env::var_os("STEAMINRUST_STEAMCLIENT_LOG") {
+    if let Some(log) = std::env::var_os("RUSTSTEAM_STEAMCLIENT_LOG") {
         cmd.env(crate::ipc::protocol::ENV_LOG, log);
     }
     // Proton: a Steam folder whose legacycompat/ DLLs are ours, which Proton
@@ -650,7 +650,7 @@ pub fn non_steam_compat_data(exe: &str, steam_app_id: Option<u32>) -> Option<Pat
     {
         let exe = PathBuf::from(exe.trim().trim_matches('"'));
         let root = local::find_steam_root()?;
-        let data_dir = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust")?.data_dir().to_path_buf();
+        let data_dir = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam")?.data_dir().to_path_buf();
         let (_, path) = linux::resolve_non_steam_compat(&exe, &root, &data_dir, steam_app_id);
         path.is_dir().then_some(path)
     }
@@ -1826,7 +1826,7 @@ fn apply_hotkey_env(cmd: &mut Command) {
 
 #[cfg(target_os = "linux")]
 fn vk_overlay_lib() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("STEAMINRUST_VK_OVERLAY_LIB").filter(|s| !s.is_empty()).map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = std::env::var_os("RUSTSTEAM_VK_OVERLAY_LIB").filter(|s| !s.is_empty()).map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(std::fs::canonicalize(&p).unwrap_or(p));
     }
     let exe = std::env::current_exe().ok()?;
@@ -2835,7 +2835,7 @@ mod linux {
         use std::os::unix::process::CommandExt;
         let mut cmd = if is_windows_program(exe) {
             let root = local::find_steam_root().ok_or("Windows games need a Steam install for Proton")?;
-            let ruststeam_data = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").ok_or("no data folder")?.data_dir().to_path_buf();
+            let ruststeam_data = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam").ok_or("no data folder")?.data_dir().to_path_buf();
             let resolved_id = steam_app_id.filter(|&id| id != 0).or_else(|| local::shortcuts::app_id_for_exe(&root, None, exe));
             let (id, data) = resolve_non_steam_compat(exe, &root, &ruststeam_data, resolved_id);
             let tool = super::proton_override()
@@ -2931,9 +2931,9 @@ mod linux {
 
     /// Our steamclient DLL for a Proton game (matching its bitness), unless
     /// it's a native game, the DLL isn't there, or
-    /// `STEAMINRUST_PROTON_CLIENT=0` turns this off.
+    /// `RUSTSTEAM_PROTON_CLIENT=0` turns this off.
     pub fn client_dll(plan: &Plan, install_dir: &Path) -> Option<PathBuf> {
-        if !plan.uses_proton() || std::env::var("STEAMINRUST_PROTON_CLIENT").as_deref() == Ok("0") {
+        if !plan.uses_proton() || std::env::var("RUSTSTEAM_PROTON_CLIENT").as_deref() == Ok("0") {
             return None;
         }
         super::steamclient_dll(super::pe_is_64bit(&plan.exe(install_dir))?)
@@ -2946,7 +2946,7 @@ mod linux {
     /// launch, and the game's steam_api loads them from there. A later
     /// launch through Steam itself copies Valve's back.
     pub fn client_shim(root: &Path) -> Result<PathBuf, String> {
-        let dir = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust").ok_or("no data folder")?.data_dir().join("proton-steam");
+        let dir = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam").ok_or("no data folder")?.data_dir().join("proton-steam");
         let compat = dir.join("legacycompat");
         std::fs::create_dir_all(&compat).map_err(|e| format!("{}: {e}", compat.display()))?;
         link_entries(root, &dir, &["legacycompat"])?;
@@ -3474,7 +3474,7 @@ mod tests {
         if local::find_steam_root().is_none_or(|r| local::compat::tool_for(&r, 0).is_none()) {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("sir-crab-{}", std::process::id())).join("steamapps").join("common").join("Crab Game");
+        let dir = std::env::temp_dir().join(format!("ruststeam-crab-{}", std::process::id())).join("steamapps").join("common").join("Crab Game");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("Crab Game.exe"), b"MZ").unwrap();
         let opt = |exe: &str, os: &str| model::LaunchOption { executable: exe.into(), os_list: os.into(), ..Default::default() };
@@ -3489,7 +3489,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn native_is_the_default_choice_for_games_with_a_linux_build() {
-        let dir = std::env::temp_dir().join(format!("sir-native-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-native-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("BinLinux")).unwrap();
         std::fs::write(dir.join("Game.exe"), b"MZ").unwrap();
@@ -3514,7 +3514,7 @@ mod tests {
 
     #[test]
     fn select_launch_option_respects_betakey_and_existing_files() {
-        let dir = std::env::temp_dir().join(format!("sir-betakey-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-betakey-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("start-tModLoader.bat"), b"@echo off\r\n").unwrap();
@@ -3550,7 +3550,7 @@ mod tests {
 
     #[test]
     fn executable_follows_installed_manifest_branch() {
-        let root = std::env::temp_dir().join(format!("sir-manifest-branch-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-manifest-branch-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let steamapps = root.join("steamapps");
         let install_dir = steamapps.join("common").join("tModLoader");
@@ -3657,7 +3657,7 @@ mod tests {
 
     #[test]
     fn finds_steam_drm_section() {
-        let dir = std::env::temp_dir().join(format!("sir-drm-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-drm-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (wrapped, plain) = (dir.join("wrapped.exe"), dir.join("plain.exe"));
         std::fs::write(&wrapped, pe_with_sections(&[".text", ".rdata", ".bind"])).unwrap();
@@ -3799,7 +3799,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn host_pid_file_is_put_back() {
-        let dir = std::env::temp_dir().join(format!("sir-pid-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-pid-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join(".steam").join("steam.pid");
         // No file before: written, then removed.
@@ -3855,7 +3855,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn non_steam_compat_prefers_steam_prefix() {
-        let base = std::env::temp_dir().join(format!("sir-nonsteam-compat-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-nonsteam-compat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let steam = base.join("steam");
         let ruststeam = base.join("ruststeam");
@@ -3905,7 +3905,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn non_steam_game_runs_through_the_wrapper() {
-        let dir = std::env::temp_dir().join(format!("sir-wrap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-wrap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let game = dir.join("game.sh");
@@ -3934,7 +3934,7 @@ mod tests {
 
     #[test]
     fn detects_anti_cheat() {
-        let dir = std::env::temp_dir().join(format!("sir-ac-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-ac-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("bin")).unwrap();
         // VAC comes from the store category.
@@ -4009,7 +4009,7 @@ mod tests {
 
     #[test]
     fn reads_pe_bitness() {
-        let dir = std::env::temp_dir().join(format!("sir-pe-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-pe-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let make_pe = |machine: u16, magic: u16| {
@@ -4083,7 +4083,7 @@ mod tests {
     #[test]
     fn invite_connect_args_cannot_inject_wrapper_or_flags() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("sir-aur01-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-rs01-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let game = dir.join("game.sh");
@@ -4139,31 +4139,31 @@ mod tests {
     #[test]
     fn steam_input_env_wires_per_game_override_and_global_toggles() {
         let mut cfg = crate::pads::ControllerSettings::default();
-        // Disabled per game (2): STEAMINRUST_STEAM_INPUT=0 and STEAMINRUST_PADS omitted even if passed.
-        let disabled = steam_input_env_vars(2, &cfg, Some("Local\\sir-pads-1"));
+        // Disabled per game (2): RUSTSTEAM_STEAM_INPUT=0 and RUSTSTEAM_PADS omitted even if passed.
+        let disabled = steam_input_env_vars(2, &cfg, Some("Local\\ruststeam-pads-1"));
         assert!(disabled.contains(&(crate::pads::ENV_STEAM_INPUT, "0".into())));
         assert!(disabled.contains(&(crate::pads::ENV_INPUT_FAMILIES, "0x0".into())));
         assert!(!disabled.iter().any(|(k, _)| *k == crate::pads::ENV_PADS));
 
-        // Default (0) or Enable (1) with non-Xbox enabled passes STEAMINRUST_PADS and STEAMINRUST_STEAM_INPUT=1.
-        let enabled = steam_input_env_vars(1, &cfg, Some("Local\\sir-pads-1"));
+        // Default (0) or Enable (1) with non-Xbox enabled passes RUSTSTEAM_PADS and RUSTSTEAM_STEAM_INPUT=1.
+        let enabled = steam_input_env_vars(1, &cfg, Some("Local\\ruststeam-pads-1"));
         assert!(enabled.contains(&(crate::pads::ENV_STEAM_INPUT, "1".into())));
         assert!(enabled.contains(&(crate::pads::ENV_INPUT_FAMILIES, "0xf".into())));
-        assert!(enabled.contains(&(crate::pads::ENV_PADS, "Local\\sir-pads-1".into())));
+        assert!(enabled.contains(&(crate::pads::ENV_PADS, "Local\\ruststeam-pads-1".into())));
 
         // Xbox-only globally: Steam Input and SHM bridge remain enabled so
         // Xbox-classified third-party pads that native XInput misses still work;
-        // disabling all families omits STEAMINRUST_PADS.
+        // disabling all families omits RUSTSTEAM_PADS.
         cfg.families.playstation = false;
         cfg.families.switch_pro = false;
         cfg.families.generic = false;
-        let xbox_only = steam_input_env_vars(0, &cfg, Some("Local\\sir-pads-1"));
+        let xbox_only = steam_input_env_vars(0, &cfg, Some("Local\\ruststeam-pads-1"));
         assert!(xbox_only.contains(&(crate::pads::ENV_STEAM_INPUT, "1".into())));
         assert!(xbox_only.contains(&(crate::pads::ENV_INPUT_FAMILIES, "0x1".into())));
-        assert!(xbox_only.contains(&(crate::pads::ENV_PADS, "Local\\sir-pads-1".into())));
+        assert!(xbox_only.contains(&(crate::pads::ENV_PADS, "Local\\ruststeam-pads-1".into())));
 
         cfg.families.xbox = false;
-        let none_enabled = steam_input_env_vars(0, &cfg, Some("Local\\sir-pads-1"));
+        let none_enabled = steam_input_env_vars(0, &cfg, Some("Local\\ruststeam-pads-1"));
         assert!(none_enabled.contains(&(crate::pads::ENV_STEAM_INPUT, "0".into())));
         assert!(!none_enabled.iter().any(|(k, _)| *k == crate::pads::ENV_PADS));
     }
@@ -4258,7 +4258,7 @@ mod tests {
 
 /// Prints how a game would start on this machine, without starting it:
 /// `cargo test -p client --release launch::dry_run -- --ignored --nocapture`
-/// (STEAMINRUST_DRY_APP / _EXE / _DIR pick the game; defaults to Microsoft
+/// (RUSTSTEAM_DRY_APP / _EXE / _DIR pick the game; defaults to Microsoft
 /// Flight Simulator 2020, a Windows-only game).
 #[cfg(all(test, not(windows)))]
 mod dry_run {
@@ -4266,9 +4266,9 @@ mod dry_run {
     #[ignore]
     fn dry_run() {
         let env = |k: &str, d: &str| std::env::var(k).unwrap_or_else(|_| d.to_string());
-        let app_id: model::AppId = env("STEAMINRUST_DRY_APP", "1250410").parse().unwrap();
-        let exe = env("STEAMINRUST_DRY_EXE", "FlightSimulator.exe");
-        let dir = std::path::PathBuf::from(env("STEAMINRUST_DRY_DIR", &format!("{}/.local/share/Steam/steamapps/common/MicrosoftFlightSimulator", std::env::var("HOME").unwrap())));
+        let app_id: model::AppId = env("RUSTSTEAM_DRY_APP", "1250410").parse().unwrap();
+        let exe = env("RUSTSTEAM_DRY_EXE", "FlightSimulator.exe");
+        let dir = std::path::PathBuf::from(env("RUSTSTEAM_DRY_DIR", &format!("{}/.local/share/Steam/steamapps/common/MicrosoftFlightSimulator", std::env::var("HOME").unwrap())));
         let app = model::OwnedApp {
             app_id,
             name: "dry run".into(),

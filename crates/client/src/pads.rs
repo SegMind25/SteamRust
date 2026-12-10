@@ -4,7 +4,7 @@
 //! - **Windows**: reads non-Xbox controllers (PlayStation, Switch, Steam
 //!   Controller, generic DirectInput pads) via dynamically loaded `SDL3.dll`
 //!   while a game with our `steamclient` runs (publishing enabled families
-//!   to shared memory `Local\sir-pads-*` with deadzones/calibration applied),
+//!   to shared memory `Local\ruststeam-pads-*` with deadzones/calibration applied),
 //!   and enumerates/tests all controllers (including Xbox via SDL3 or XInput)
 //!   when Settings → Controller is open.
 //! - **Linux**: enumerates/tests controllers via dynamically loaded
@@ -2792,7 +2792,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn linux_sysfs_discovery_filters_gamepads_and_ignores_mice_and_imus() {
-        let root = std::env::temp_dir().join(format!("sir-sysfs-pads-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-sysfs-pads-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let sys = root.join("sys");
         let dev = root.join("dev");

@@ -356,7 +356,7 @@ impl Jingle {
             username: p.frag.clone(),
             password: p.pwd.clone(),
             kind: kind.into(),
-            network: "SteamInRust".into(),
+            network: "RustSteam".into(),
             generation: 0,
             extra: 0,
         };

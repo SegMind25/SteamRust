@@ -903,7 +903,7 @@ fn main() {
                 if expected == 513 {
                     let r = i32::from_le_bytes(buf[0..4].try_into().unwrap());
                     my_lobby = u64::from_le_bytes(buf[8..16].try_into().unwrap());
-                    let (k, v) = (CString::new("sir_probe").unwrap(), CString::new("hello").unwrap());
+                    let (k, v) = (CString::new("ruststeam_probe").unwrap(), CString::new("hello").unwrap());
                     let set = call!(api, "SteamAPI_ISteamMatchmaking_SetLobbyData", fn(usize, u64, *const c_char, *const c_char) -> bool, mm, my_lobby, k.as_ptr(), v.as_ptr());
                     line += &format!(" LobbyCreated result={r} lobby={my_lobby}; SetLobbyData={set}");
                     searched_at = Some(Instant::now());
@@ -913,9 +913,9 @@ fn main() {
                     line += &format!(" LobbyMatchList {n} lobbies:");
                     for i in 0..n {
                         let id = call!(api, "SteamAPI_ISteamMatchmaking_GetLobbyByIndex", fn(usize, i32) -> u64, mm, i as i32);
-                        let k = CString::new("sir_probe").unwrap();
+                        let k = CString::new("ruststeam_probe").unwrap();
                         let v = call!(api, "SteamAPI_ISteamMatchmaking_GetLobbyData", fn(usize, u64, *const c_char) -> *const c_char, mm, id, k.as_ptr());
-                        line += &format!(" {id}{}(sir_probe={:?})", if id == my_lobby { "*" } else { "" }, s(v));
+                        line += &format!(" {id}{}(ruststeam_probe={:?})", if id == my_lobby { "*" } else { "" }, s(v));
                     }
                     call!(api, "SteamAPI_ISteamMatchmaking_LeaveLobby", fn(usize, u64) -> (), mm, my_lobby);
                     line += "; left";
@@ -930,10 +930,10 @@ fn main() {
                 let lobby = unsafe { (msg.param as *const u64).read_unaligned() };
                 line += &format!(" lobby {lobby}");
                 if msg.callback == 505 && lobby_test {
-                    let k = CString::new("sir_probe").unwrap();
+                    let k = CString::new("ruststeam_probe").unwrap();
                     let v = call!(api, "SteamAPI_ISteamMatchmaking_GetLobbyData", fn(usize, u64, *const c_char) -> *const c_char, mm, lobby, k.as_ptr());
                     let n = call!(api, "SteamAPI_ISteamMatchmaking_GetNumLobbyMembers", fn(usize, u64) -> i32, mm, lobby);
-                    line += &format!(" data sir_probe={:?} members={n}", s(v));
+                    line += &format!(" data ruststeam_probe={:?} members={n}", s(v));
                 }
             } else if msg.callback == 334 {
                 let img = i32::from_le_bytes(unsafe { std::slice::from_raw_parts(msg.param.add(8), 4) }.try_into().unwrap());
@@ -964,7 +964,7 @@ fn main() {
         }
         if searched_at.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
             searched_at = None;
-            let (k, v) = (CString::new("sir_probe").unwrap(), CString::new("hello").unwrap());
+            let (k, v) = (CString::new("ruststeam_probe").unwrap(), CString::new("hello").unwrap());
             call!(api, "SteamAPI_ISteamMatchmaking_AddRequestLobbyListStringFilter", fn(usize, *const c_char, *const c_char, i32) -> (), mm, k.as_ptr(), v.as_ptr(), 0);
             call!(api, "SteamAPI_ISteamMatchmaking_AddRequestLobbyListDistanceFilter", fn(usize, i32) -> (), mm, 3);
             let c = call!(api, "SteamAPI_ISteamMatchmaking_RequestLobbyList", fn(usize) -> u64, mm);

@@ -1,4 +1,4 @@
-//! Store: the Points Shop (ported and adapted from upstream `madonchik123/SteamInRust`, PR #101).
+//! Store: the Points Shop (ported and adapted from PR #101).
 //!
 //! Browses Steam's catalog of profile items, avatars, frames, backgrounds,
 //! stickers, chat effects, keyboards, and startup movies via `ILoyaltyRewardsService`.

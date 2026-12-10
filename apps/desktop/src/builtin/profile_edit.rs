@@ -3,7 +3,7 @@
 //! avatars, frames); profile and mini profile backgrounds; theme; featured
 //! badge; and privacy settings.
 //!
-//! Adapted from upstream SteamInRust PR #74 / #101 by madonchik123.
+//! Adapted from upstream PR #74 / #101.
 //! Item, theme and badge choices are previewed first and sent to Steam with
 //! Save; Cancel puts back what Steam has. Privacy settings save as you change them.
 

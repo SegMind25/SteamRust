@@ -456,7 +456,7 @@ mod tests {
     fn temp_host() -> Plugins {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let base = std::env::temp_dir().join(format!("sir-desktop-plugins-{}-{n}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-desktop-plugins-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         Plugins {
             dir: base.join("plugins"),

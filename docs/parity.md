@@ -52,7 +52,7 @@ Steam's website" still works; it just isn't native yet.
 | Downloads pause while offline and resume after reconnecting | Done |
 | Playtime while offline | Recorded and sent with `Player.RecordDisconnectedPlaytime`, the call Steam uses. Steam accepted it in a test, but the profile's playtime didn't change, so it's unconfirmed |
 | Anti-cheat games offline | The official client is started in its own offline mode. Not tested live |
-| Proxy | `STEAMINRUST_PROXY=http://host:port` for the Steam connection, `HTTPS_PROXY` for the rest |
+| Proxy | `RUSTSTEAM_PROXY=http://host:port` for the Steam connection, `HTTPS_PROXY` for the rest |
 
 ## Library
 

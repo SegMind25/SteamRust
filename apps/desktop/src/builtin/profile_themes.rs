@@ -1,7 +1,7 @@
 //! Steam's profile themes (Edit profile -> Theme): their names, swatches,
 //! and preview overlay colors.
 //!
-//! Adapted from upstream SteamInRust PR #101 by madonchik123.
+//! Adapted from upstream PR #101.
 //! The colors are Steam's own, copied from the `body.<id>Theme` rules in
 //! steamcommunity.com's profilev2.css.
 
