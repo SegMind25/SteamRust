@@ -28,12 +28,12 @@ process in `ActiveProcess\pid` is alive, then uses Steam's C++ interfaces.
 `crates/steamclient` is a Rust replacement for that DLL (same 41 exports as
 Valve's). For a launch, RustSteam:
 
-1. registers a one-time token on its pipe (`\\.\pipe\steaminrust-<pid>-…`);
+1. registers a one-time token on its pipe (`\\.\pipe\ruststeam-<pid>-…`);
 2. points `SteamClientDll64` (64-bit games) or `SteamClientDll` (32-bit
    games) at its DLL, sets `pid` to itself and
    `ActiveUser` to your account (old values are saved);
 3. starts the game with `SteamAppId`, `SteamGameId`, `SteamClientLaunch=1`
-   and `STEAMINRUST_IPC=<pipe>|<token>`;
+   and `RUSTSTEAM_IPC=<pipe>|<token>`;
 4. puts Valve's DLL path back as soon as the game has connected (or after
    5 minutes, for games that never use Steam), and the rest when the game
    closes. Values the official client
@@ -64,7 +64,7 @@ number; the tables keep the longest list. Versions older than all of these
 
 The same crate builds for `i686-pc-windows-gnu` (needs a 32-bit MinGW, e.g.
 WinLibs i686; `tools/package.ps1` ships it as `steamclient32.dll` when one is
-on PATH or in `SIR_MINGW32`). 32-bit games call interface methods with
+on PATH or in `RUSTSTEAM_MINGW32`). 32-bit games call interface methods with
 `thiscall`: `this` in ECX, arguments on the stack, popped by the method. The
 DLL keeps one C implementation for both: on x86 every vtable slot is a small
 trampoline generated at start-up that copies the arguments, calls the C
@@ -111,7 +111,7 @@ While developing, the launcher also finds
   whose API hook isn't active (including Vulkan loaders that resolve
   `vkGetInstanceProcAddr` purely via `GetProcAddress` without a separate
   implicit Vulkan layer JSON) automatically fall back to the separate overlay
-  window. Set `STEAMINRUST_NO_INGAME_OVERLAY=1` to turn the in-game one off.
+  window. Set `RUSTSTEAM_NO_INGAME_OVERLAY=1` to turn the in-game one off.
 - **Invites**: the game's lobby and its rich presence `connect` decide what
   the friend menus offer ("Invite to lobby", "Invite to game", or just
   "Invite to play"). All are sent as Steam's own chat invites.
@@ -377,7 +377,7 @@ start the game" (Steam may be showing an update or EULA prompt).
   (networking sockets and messages); no account needed.
 - `crates/client/examples/steamclient_test.rs <appid> <install dir>`: signs
   in with the saved account and starts a game exactly like the Play button.
-  `STEAMINRUST_STEAMCLIENT64=<dll>` picks the DLL,
-  `STEAMINRUST_STEAMCLIENT_LOG=<file>` logs every interface the game asks for.
+  `RUSTSTEAM_STEAMCLIENT64=<dll>` picks the DLL,
+  `RUSTSTEAM_STEAMCLIENT_LOG=<file>` logs every interface the game asks for.
   A Steam Cloud conflict holds the launch like in the app;
-  `STEAMINRUST_TEST_CLOUD=local` (or `cloud`) settles it that way.
+  `RUSTSTEAM_TEST_CLOUD=local` (or `cloud`) settles it that way.

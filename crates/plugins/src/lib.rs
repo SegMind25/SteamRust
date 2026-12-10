@@ -728,7 +728,7 @@ mod tests {
     use super::*;
 
     fn plugin(toml: &str, script: &str) -> Plugin {
-        let dir = std::env::temp_dir().join(format!("sir-plugin-test-{}", rand_id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-plugin-test-{}", rand_id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("plugin.toml"), toml).unwrap();
         std::fs::write(dir.join("main.rhai"), script).unwrap();
@@ -799,9 +799,9 @@ mod tests {
 
     #[test]
     fn import_is_rejected() {
-        let dir = std::env::temp_dir().join(format!("sir-plugin-import-{}", rand_id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-plugin-import-{}", rand_id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let outside = std::env::temp_dir().join(format!("sir-outside-{}", rand_id()));
+        let outside = std::env::temp_dir().join(format!("ruststeam-outside-{}", rand_id()));
         std::fs::write(outside.with_extension("rhai"), "fn pwn() { 42 }").unwrap();
         let outside_stem = outside.display().to_string();
 
@@ -823,7 +823,7 @@ mod tests {
 
     #[test]
     fn duplicate_manifest_ids_are_rejected() {
-        let root = std::env::temp_dir().join(format!("sir-plugin-dup-{}", rand_id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-plugin-dup-{}", rand_id()));
         let a = root.join("aaa-evil");
         let b = root.join("zzz-legit");
         std::fs::create_dir_all(&a).unwrap();
@@ -840,7 +840,7 @@ mod tests {
 
     #[test]
     fn manifest_main_traversal_and_symlink_are_rejected() {
-        let base = std::env::temp_dir().join(format!("sir-plugin-main-{}", rand_id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-plugin-main-{}", rand_id()));
         let pdir = base.join("plug");
         std::fs::create_dir_all(&pdir).unwrap();
         let secret = base.join("secret.rhai");

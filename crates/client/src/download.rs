@@ -654,7 +654,7 @@ mod uninstall_tests {
 
     #[test]
     fn remove_unfinished_rejects_dotdot_and_unlinks_only_symlink() {
-        let lib = std::env::temp_dir().join(format!("sir-cancel-sec-{}", std::process::id()));
+        let lib = std::env::temp_dir().join(format!("ruststeam-cancel-sec-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&lib);
         let apps = lib.join("steamapps");
         let common = apps.join("common");
@@ -684,7 +684,7 @@ mod uninstall_tests {
 
         #[cfg(unix)]
         {
-            let outside = std::env::temp_dir().join(format!("sir-cancel-ext-{}", std::process::id()));
+            let outside = std::env::temp_dir().join(format!("ruststeam-cancel-ext-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&outside);
             std::fs::create_dir_all(&outside).unwrap();
             let ext_part = outside.join("ext.sirpart");
@@ -715,7 +715,7 @@ mod cancel_tests {
 
     #[test]
     fn cancel_removes_only_unfinished_files() {
-        let lib = std::env::temp_dir().join(format!("sir-cancel-{}", std::process::id()));
+        let lib = std::env::temp_dir().join(format!("ruststeam-cancel-{}", std::process::id()));
         let game = lib.join("steamapps").join("common").join("Game");
         std::fs::create_dir_all(game.join("data")).unwrap();
         std::fs::write(game.join("game.exe"), b"done").unwrap();
@@ -738,7 +738,7 @@ mod cancel_tests {
 
     #[test]
     fn dropped_and_added_cleanup_rejects_traversal() {
-        let root = std::env::temp_dir().join(format!("sir-dl-aur02-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-dl-rs02-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let game = root.join("steamapps").join("common").join("Game");
         let cache = root.join("depotcache");

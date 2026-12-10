@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn record_play_and_mark_reported_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("sir-offline-playtime-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-offline-playtime-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let p = dir.join("playtime.json");
 

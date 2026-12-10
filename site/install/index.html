@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Download &amp; Install RustSteam Steam Client (Arch, Debian/Ubuntu, Fedora, Windows)</title>
-<meta name="description" content="Download and install RustSteam Steam Client on Arch Linux (.pkg.tar.zst), Debian/Ubuntu (.deb), Fedora (.rpm), generic Linux (.tar.gz), Windows 10/11 (.exe or portable .zip), or build from source with Rust.">
+<title>Download &amp; Install RustSteam (Arch, Debian/Ubuntu, Fedora, Windows)</title>
+<meta name="description" content="Download and install RustSteam on Arch Linux (.pkg.tar.zst), Debian/Ubuntu (.deb), Fedora (.rpm), generic Linux (.tar.gz), Windows 10/11 (.exe or portable .zip), or build from source with Rust.">
 <meta name="theme-color" content="#161D25">
 <link rel="canonical" href="https://segmind25.github.io/SteamRust/install/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="RustSteam Steam Client">
-<meta property="og:title" content="Download &amp; Install RustSteam Steam Client — Linux &amp; Windows">
+<meta property="og:site_name" content="RustSteam">
+<meta property="og:title" content="Download &amp; Install RustSteam — Linux &amp; Windows">
 <meta property="og:description" content="Packages for Arch Linux, Debian/Ubuntu, Fedora, generic Linux, and Windows 10/11, plus Cargo build instructions.">
 <meta property="og:image" content="https://segmind25.github.io/SteamRust/assets/img/social.png">
 <meta property="og:url" content="https://segmind25.github.io/SteamRust/install/">
@@ -23,13 +23,8 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="logo-fade" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="8">
-      <stop offset="0" stop-color="#DFE3E6" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#DFE3E6" stop-opacity="0"/>
-    </linearGradient>
-    <symbol id="logo" viewBox="0 0 64 64">
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30 L54 8 C49 9 45 12 40 17 C31 26 21 30 11 25 Z" fill="url(#logo-fade)"/>
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30" fill="none" stroke="#DFE3E6" stroke-width="5" stroke-linecap="round"/>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <image href="../assets/img/logo.svg" width="32" height="32"/>
     </symbol>
   </defs>
 </svg>
@@ -52,14 +47,14 @@
 
 <main id="main" class="wrap">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="../">RustSteam Steam Client</a>
+    <a href="../">RustSteam</a>
     <span aria-hidden="true">/</span>
     <span>Install</span>
   </nav>
 
   <section class="page-hero">
     <p class="eyebrow">Downloads · Linux x86_64 &amp; Windows 10/11</p>
-    <h1>Download &amp; install <span>RustSteam Steam Client</span></h1>
+    <h1>Download &amp; install <span>RustSteam</span></h1>
     <p class="lede">Every release ships native Linux packages for Arch, Debian/Ubuntu, and Fedora, a universal Linux tarball, and both an auto-updating installer and portable archive for Windows 10 &amp; 11—with <code>SHA256SUMS.txt</code> verification.</p>
     <div class="hero-actions">
       <a class="btn btn-brand" href="https://github.com/SegMind25/SteamRust/releases/latest">Open Latest Release on GitHub</a>
@@ -115,7 +110,7 @@
     <div class="card">
       <p>Requires <a class="link" href="https://rustup.rs">Rust</a>. To preview RustSteam without signing in, pass <code>--demo</code>. For Proton games on Linux, copy the CI-built Windows <code>steamclient</code> DLLs from a release next to your compiled binary.</p>
       <div class="term"><pre><span class="p">$ </span>git clone https://github.com/SegMind25/SteamRust.git
-<span class="p">$ </span>cd RustSteam
+<span class="p">$ </span>cd SteamRust
 <span class="p">$ </span>cargo build --release -p ruststeam -p steamhost
 <span class="p">$ </span>target/release/ruststeam          <span class="c"># sign in with your Steam account</span>
 <span class="p">$ </span>target/release/ruststeam --demo   <span class="c"># sample library, no sign-in</span></pre></div>
@@ -133,11 +128,11 @@
 
 <footer>
   <div class="wrap credits">
-    <p>RustSteam Steam Client is open source (MIT), built on <a href="https://github.com/madonchik123/SteamInRust">SteamInRust</a>. Unofficial and not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
+    <p>RustSteam is open source (MIT). Unofficial and not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
   </div>
   <div class="statusbar">
     <div class="wrap">
-      <span>RustSteam Steam Client</span>
+      <span>RustSteam</span>
       <nav aria-label="Footer navigation">
         <a href="../">Home</a>
         <a href="../linux/">Linux &amp; Proton</a>

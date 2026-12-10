@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RustSteam Steam Client — Fast Native Rust Steam Client for Linux &amp; Windows</title>
-<meta name="description" content="RustSteam Steam Client is a lightweight, open-source Steam desktop client written in Rust (egui) for Linux and Windows. Replace Chromium and steamwebhelper with 1 native process (~166 MB idle RAM), Proton, Steam DRM, and a Vulkan in-game overlay.">
+<title>RustSteam — Fast Native Rust Steam Client for Linux &amp; Windows</title>
+<meta name="description" content="RustSteam is a lightweight, open-source Steam desktop client written in Rust (egui) for Linux and Windows. Replace Chromium and steamwebhelper with 1 native process (~166 MB idle RAM), Proton, Steam DRM, and a Vulkan in-game overlay.">
 <meta name="theme-color" content="#161D25">
 <link rel="canonical" href="https://segmind25.github.io/SteamRust/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="RustSteam Steam Client">
-<meta property="og:title" content="RustSteam Steam Client — Your Steam library, none of the bloat">
+<meta property="og:site_name" content="RustSteam">
+<meta property="og:title" content="RustSteam — Your Steam library, none of the bloat">
 <meta property="og:description" content="Lightweight native Steam client written in Rust for Linux and Windows. One process, 166 MB idle RAM, no Chromium or steamwebhelper.">
 <meta property="og:image" content="https://segmind25.github.io/SteamRust/assets/img/social.png">
-<meta property="og:image:alt" content="RustSteam Steam Client running natively in Rust on Linux and Windows">
+<meta property="og:image:alt" content="RustSteam running natively in Rust on Linux and Windows">
 <meta property="og:url" content="https://segmind25.github.io/SteamRust/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RustSteam Steam Client — Fast Native Rust Steam Client for Linux &amp; Windows">
+<meta name="twitter:title" content="RustSteam — Fast Native Rust Steam Client for Linux &amp; Windows">
 <meta name="twitter:description" content="Replace Chromium and steamwebhelper with one 166 MB native Rust process on Linux and Windows.">
 <meta name="twitter:image" content="https://segmind25.github.io/SteamRust/assets/img/social.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -26,13 +26,13 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "name": "RustSteam Steam Client",
+      "name": "RustSteam",
       "alternateName": ["RustSteam", "RustSteam Client", "RustSteam Rust Steam Client"],
       "url": "https://segmind25.github.io/SteamRust/"
     },
     {
       "@type": "SoftwareApplication",
-      "name": "RustSteam Steam Client",
+      "name": "RustSteam",
       "alternateName": ["RustSteam", "RustSteam Rust Steam Client"],
       "applicationCategory": "GameApplication",
       "operatingSystem": "Linux, Windows 10, Windows 11",
@@ -42,7 +42,6 @@
       "downloadUrl": "https://github.com/SegMind25/SteamRust/releases/latest",
       "codeRepository": "https://github.com/SegMind25/SteamRust",
       "license": "https://opensource.org/licenses/MIT",
-      "isBasedOn": "https://github.com/madonchik123/SteamInRust",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -346,6 +345,26 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* RustSteam pixel art: the app's palette and font, square corners, hard shadows. */
+@font-face { font-family: "Pixelify Sans"; src: url(assets/fonts/PixelifySans-Medium.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Pixelify Sans"; src: url(assets/fonts/PixelifySans-Bold.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+:root {
+  --bg: #1A1C2C; --chrome: #14151F; --surface: #262B44; --surface-hover: #333C57; --raised: #29304A;
+  --border: #566C86; --text: #F4F4F4; --text-dim: #94B0C2;
+  --active: #41A6F6; --active-bg: rgba(65, 166, 246, .15); --play: #38B764;
+  --brand: #EF7D57; --brand-hover: #FFCD75; --brand-press: #B13E53; --on-brand: #1A1C2C; --danger: #B13E53;
+  --font: "Pixelify Sans", "Geist", system-ui, sans-serif;
+  --radius: 0px; --radius-sm: 0px;
+  --shadow-popup: 6px 6px 0 rgba(0, 0, 0, .8);
+}
+*, *::before, *::after { border-radius: 0 !important; }
+.card, .window, .btn, .pill, .chip, .term, .dl > a, .news > a, .hero-art img { border: 2px solid var(--border); box-shadow: 4px 4px 0 rgba(0, 0, 0, .55); }
+.btn-brand { border-color: var(--brand-press); }
+.btn:hover, .pill:hover, .dl > a:hover, .news > a:hover { border-color: var(--brand-hover); }
+.btn:active, .pill:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.brand svg, .src svg { image-rendering: pixelated; }
+h1, h2, h3, .brand { letter-spacing: .02em; }
 </style>
 </head>
 <body>
@@ -353,13 +372,8 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="logo-fade" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="8">
-      <stop offset="0" stop-color="#DFE3E6" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#DFE3E6" stop-opacity="0"/>
-    </linearGradient>
-    <symbol id="logo" viewBox="0 0 64 64">
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30 L54 8 C49 9 45 12 40 17 C31 26 21 30 11 25 Z" fill="url(#logo-fade)"/>
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30" fill="none" stroke="#DFE3E6" stroke-width="5" stroke-linecap="round"/>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <image href="assets/img/logo.svg" width="32" height="32"/>
     </symbol>
   </defs>
 </svg>
@@ -385,16 +399,16 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
   <section aria-labelledby="hero-h">
     <div class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">RustSteam Steam Client · Native Rust · Linux &amp; Windows</p>
-        <h1 id="hero-h">RustSteam Steam Client. <span>None of the bloat.</span></h1>
-        <p class="lede">Lightweight open-source Steam client in Rust. Store, library, downloads, friends, Workshop and Market in one native window—no <code>steamwebhelper</code>, no Chromium.</p>
+        <p class="eyebrow">Pixel-art Steam client · Native Rust · Linux &amp; Windows</p>
+        <h1 id="hero-h">RustSteam. <span>Steam, in pixels.</span></h1>
+        <p class="lede">A lightweight, open-source Steam client in Rust with a pixel-art look. Store, library, downloads, friends, Workshop and Market in one native window, with no <code>steamwebhelper</code> and no Chromium.</p>
         <div class="play-row">
           <a class="btn btn-brand btn-lg" href="#download"><i class="i" aria-hidden="true">&#xE20C;</i><span id="dl-main-text">Get RustSteam</span></a>
           <p class="meta"><span id="dl-version">Latest release</span>Linux &amp; Windows · 46 MB</p>
         </div>
       </div>
       <div class="hero-art">
-        <img src="assets/img/game.webp" width="1440" height="900" fetchpriority="high" alt="RustSteam's library with the Hades page open: a download at 5.7 of 12.5 GB, links to the store page, Workshop and achievements, and the game's latest news">
+        <img src="assets/img/game.webp" width="1298" height="704" fetchpriority="high" alt="RustSteam's pixel-art library: What's new, recent games and the friends list">
       </div>
     </div>
     <div class="chips" aria-label="RustSteam against the official Steam client">
@@ -409,23 +423,23 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
   <section aria-labelledby="news-h">
     <div class="sec-head"><h2 id="news-h">What's new</h2></div>
     <div class="news">
-      <a href="https://github.com/SegMind25/SteamRust/releases/tag/v0.7.2">
-        <span class="when">16 Nov 2026</span>
-        <img src="assets/img/news-trailers.webp" width="640" height="360" loading="lazy" alt="">
-        <h3>Store trailers play on Linux, with sound, and each game can pick its own Proton</h3>
-        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam 0.7.2</span>
-      </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/tag/v0.7.1">
-        <span class="when">16 Nov 2026</span>
-        <img src="assets/img/news-shaders.webp" width="640" height="360" loading="lazy" alt="">
-        <h3>Games use Steam's shader cache, and shaders compile before a game starts</h3>
-        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam 0.7.1</span>
-      </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/tag/v0.7.0">
-        <span class="when">16 Nov 2026</span>
+      <a href="https://github.com/SegMind25/SteamRust/blob/main/CHANGELOG.md">
+        <span class="when">10 Dec 2026</span>
         <img src="assets/img/news-arch.webp" width="640" height="360" loading="lazy" alt="">
-        <h3>An Arch Linux package, and anti-cheat games on the windowless Steam host</h3>
-        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam 0.7.0</span>
+        <h3>RustSteam goes pixel art: square corners, chunky outlines, hard shadows and a pixel font</h3>
+        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
+      </a>
+      <a href="https://github.com/SegMind25/SteamRust/actions/workflows/build.yml">
+        <span class="when">10 Dec 2026</span>
+        <img src="assets/img/news-trailers.webp" width="640" height="360" loading="lazy" alt="">
+        <h3>Every Linux and Windows package is now built automatically on GitHub</h3>
+        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
+      </a>
+      <a href="https://github.com/SegMind25/SteamRust">
+        <span class="when">10 Dec 2026</span>
+        <img src="assets/img/news-shaders.webp" width="640" height="360" loading="lazy" alt="">
+        <h3>A new name and a new icon: a rusty gear letting off steam</h3>
+        <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
       </a>
     </div>
   </section>
@@ -443,19 +457,19 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
     </div>
     <div class="stage">
       <figure id="p-library" role="tabpanel" aria-labelledby="t-library">
-        <div class="window"><img src="assets/img/library.webp" width="1440" height="900" loading="lazy" alt="The library: Hades under recent games, then nine games as a grid of covers, with the game list and filters in the sidebar"></div>
+        <div class="window"><img src="assets/img/library.webp" width="1298" height="704" loading="lazy" alt="The library: Hades under recent games, then nine games as a grid of covers, with the game list and filters in the sidebar"></div>
         <figcaption><b>Library.</b> Recent games, then everything you own as covers you can resize. Collections, filters and hidden games in the sidebar; non-Steam games sit with the rest.</figcaption>
       </figure>
       <figure id="p-store" role="tabpanel" aria-labelledby="t-store" hidden>
-        <div class="window"><img src="assets/img/store.webp" width="1440" height="900" loading="lazy" alt="The store's front page: a featured game at 30 percent off with four screenshots, and a row of specials"></div>
+        <div class="window"><img src="assets/img/store.webp" width="1298" height="704" loading="lazy" alt="The store's front page: a featured game at 30 percent off with four screenshots, and a row of specials"></div>
         <figcaption><b>Store.</b> Featured, Specials, Top Sellers, New Releases and Coming Soon, with trailers that play inside the client. Checkout opens Steam's website.</figcaption>
       </figure>
       <figure id="p-profile" role="tabpanel" aria-labelledby="t-profile" hidden>
-        <div class="window"><img src="assets/img/profile.webp" width="1440" height="900" loading="lazy" alt="A profile at level 27: recent activity, most played, comments, and counts of games, inventory items and friends"></div>
+        <div class="window"><img src="assets/img/profile.webp" width="1298" height="704" loading="lazy" alt="A profile at level 27: recent activity, most played, comments, and counts of games, inventory items and friends"></div>
         <figcaption><b>Profile.</b> Level, recent activity, most played and comments, over the profile's own background.</figcaption>
       </figure>
       <figure id="p-inventory" role="tabpanel" aria-labelledby="t-inventory" hidden>
-        <div class="window"><img src="assets/img/inventory.webp" width="1440" height="900" loading="lazy" alt="The inventory: eighteen Dota 2 items, with Arms of Desolation selected, starting at 11.38 dollars on the Community Market"></div>
+        <div class="window"><img src="assets/img/inventory.webp" width="1298" height="704" loading="lazy" alt="The inventory: eighteen Dota 2 items, with Arms of Desolation selected, starting at 11.38 dollars on the Community Market"></div>
         <figcaption><b>Inventory and Market.</b> Items from every game with their Community Market price, 24-hour sales, the highest buy order and a price chart.</figcaption>
       </figure>
     </div>
@@ -557,7 +571,7 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
     <div class="sec-head"><h2 id="status-h">What works</h2></div>
     <div class="status">
       <div class="card works">
-        <h3>Works <span>14</span></h3>
+        <h3>Works <span>15</span></h3>
         <ul>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Sign-in</b> with password, Steam Guard or QR code</span></li>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Store</b> with search, Discovery Queue, Points Shop and trailers</span></li>
@@ -570,7 +584,8 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Shift+Tab in-game overlay</b> (Vulkan on Linux, D3D11/12 on Windows) with FPS HUD, notes and F12 screenshots</span></li>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>System tray</b> on Wayland, X11 and Windows</span></li>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Offline mode</b> and <b>Rhai plugins</b></span></li>
-          <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Declarative custom themes</b>: NEVKO, Native Adwaita, Steam Desktop Replica, Midnight, OLED, Daylight</span></li>
+          <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Big Picture</b> and a Steam Deck style interface, with controller navigation</span></li>
+          <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Themes</b>: the RustSteam pixel-art look, plus NEVKO, Native Adwaita, Steam Desktop Replica, Midnight, OLED and Daylight</span></li>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>English, Russian, French and Spanish</b></span></li>
           <li><i class="i" aria-hidden="true">&#xE182;</i><span><b>Self-updater</b> on Windows</span></li>
         </ul>
@@ -578,7 +593,7 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
       <div class="card missing">
         <h3>Not yet <span>3</span></h3>
         <ul>
-          <li><i class="i" aria-hidden="true">&#xE32A;</i><span><b>Big Picture</b> and <b>Remote Play</b></span></li>
+          <li><i class="i" aria-hidden="true">&#xE32A;</i><span><b>Remote Play</b> and game recording</span></li>
           <li><i class="i" aria-hidden="true">&#xE32A;</i><span><b>Voice chat</b></span></li>
           <li><i class="i" aria-hidden="true">&#xE32A;</i><span><b>Checkout</b> opens Steam's website, as Valve requires.</span></li>
         </ul>
@@ -608,6 +623,16 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
         <span class="go">Latest release <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
       <a href="https://github.com/SegMind25/SteamRust/releases/latest">
+        <i class="i os" aria-hidden="true">&#xEB02;</i><h3>AppImage</h3><span class="ext">.AppImage · x86_64</span>
+        <p>Portable, for SteamOS, Bazzite and any distro.</p>
+        <span class="go">Latest release <i class="i" aria-hidden="true">&#xE06C;</i></span>
+      </a>
+      <a href="https://github.com/SegMind25/SteamRust/releases/latest">
+        <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Flatpak</h3><span class="ext">.flatpak · experimental</span>
+        <p>Install with <code>flatpak install --user</code>.</p>
+        <span class="go">Latest release <i class="i" aria-hidden="true">&#xE06C;</i></span>
+      </a>
+      <a href="https://github.com/SegMind25/SteamRust/releases/latest">
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Linux tarball</h3><span class="ext">.tar.gz · x86_64</span>
         <p>Unpack anywhere and run it.</p>
         <span class="go">Latest release <i class="i" aria-hidden="true">&#xE06C;</i></span>
@@ -626,12 +651,12 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
     <div class="source">
       <div>
         <h3>Build from source</h3>
-        <p>Needs <a class="link" href="https://rustup.rs">Rust</a>. The Windows <code>steamclient</code> DLLs that Proton games load are built by CI; copy them next to the binary from a release. <code>--demo</code> opens the client with sample data, without signing in.</p>
+        <p>Needs <a class="link" href="https://rustup.rs">Rust</a>. Every package, including the Windows <code>steamclient</code> DLLs that Proton games load, is built by <a class="link" href="https://github.com/SegMind25/SteamRust/actions/workflows/build.yml">GitHub Actions</a>. <code>--demo</code> opens the client with sample data, without signing in.</p>
       </div>
       <div class="term">
         <button class="pill copy" id="copy-build" type="button"><i class="i" aria-hidden="true">&#xE1CA;</i><span>Copy</span></button>
 <pre id="build-cmd"><span class="p">$ </span>git clone https://github.com/SegMind25/SteamRust.git
-<span class="p">$ </span>cd RustSteam
+<span class="p">$ </span>cd SteamRust
 <span class="p">$ </span>cargo build --release -p ruststeam -p steamhost
 <span class="p">$ </span>target/release/ruststeam          <span class="c"># sign in with your account</span>
 <span class="p">$ </span>target/release/ruststeam --demo   <span class="c"># sample data, no sign-in</span></pre>
@@ -647,7 +672,7 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
 
 <footer>
   <div class="wrap credits">
-    <p>A fork of <a href="https://github.com/madonchik123/SteamInRust">SteamInRust</a> by madonchik123 that adds Linux. MIT licensed. Fonts: <a href="https://github.com/vercel/geist-font">Geist</a> (OFL). Icons: <a href="https://phosphoricons.com">Phosphor</a> (MIT).</p>
+    <p>MIT licensed. Fonts: <a href="https://github.com/eifetx/Pixelify-Sans">Pixelify Sans</a> and <a href="https://github.com/vercel/geist-font">Geist</a> (OFL). Icons: <a href="https://phosphoricons.com">Phosphor</a> (MIT).</p>
     <p>Unofficial. Not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
   </div>
   <div class="statusbar">

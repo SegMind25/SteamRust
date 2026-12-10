@@ -1,16 +1,16 @@
-//! Embeds the app (a zip made by `cargo xtask package`, passed as SIR_PAYLOAD)
-//! and the icon. Without SIR_PAYLOAD the setup builds with an empty payload
+//! Embeds the app (a zip made by `cargo xtask package`, passed as RUSTSTEAM_PAYLOAD)
+//! and the icon. Without RUSTSTEAM_PAYLOAD the setup builds with an empty payload
 //! and says so when run (handy for working on its look).
 
 use std::path::PathBuf;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=SIR_PAYLOAD");
+    println!("cargo:rerun-if-env-changed=RUSTSTEAM_PAYLOAD");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("payload.zip");
-    match std::env::var_os("SIR_PAYLOAD") {
+    match std::env::var_os("RUSTSTEAM_PAYLOAD") {
         Some(src) => {
             println!("cargo:rerun-if-changed={}", PathBuf::from(&src).display());
-            std::fs::copy(&src, &out).expect("SIR_PAYLOAD must point to the app zip");
+            std::fs::copy(&src, &out).expect("RUSTSTEAM_PAYLOAD must point to the app zip");
         }
         None => std::fs::write(&out, []).unwrap(),
     }

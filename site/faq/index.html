@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FAQ: Safety, Anti-Cheat, VAC &amp; RustSteam vs SteamInRust | RustSteam Steam Client</title>
-<meta name="description" content="Frequently asked questions about RustSteam Steam Client: account security, VAC and anti-cheat safety, differences from SteamInRust, disambiguation from RustSteam Linux and Cheat Happens RustSteam, and DRM handling.">
+<title>FAQ: Safety, Anti-Cheat, VAC &amp; RustSteam vs RustSteam | RustSteam</title>
+<meta name="description" content="Frequently asked questions about RustSteam: account security, VAC and anti-cheat safety, differences from RustSteam, disambiguation from RustSteam Linux and Cheat Happens RustSteam, and DRM handling.">
 <meta name="theme-color" content="#161D25">
 <link rel="canonical" href="https://segmind25.github.io/SteamRust/faq/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="RustSteam Steam Client">
-<meta property="og:title" content="RustSteam Steam Client FAQ — Safety, VAC Anti-Cheat &amp; SteamInRust Comparison">
-<meta property="og:description" content="Answers on Steam account safety, VAC/EAC/BattlEye handling, RustSteam vs SteamInRust, and why RustSteam Steam Client is separate from RustSteam Linux or Cheat Happens RustSteam.">
+<meta property="og:site_name" content="RustSteam">
+<meta property="og:title" content="RustSteam FAQ — Safety, VAC Anti-Cheat &amp; RustSteam Comparison">
+<meta property="og:description" content="Answers on Steam account safety, VAC/EAC/BattlEye handling, RustSteam vs RustSteam, and why RustSteam is separate from RustSteam Linux or Cheat Happens RustSteam.">
 <meta property="og:image" content="https://segmind25.github.io/SteamRust/assets/img/social.png">
 <meta property="og:url" content="https://segmind25.github.io/SteamRust/faq/">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Is RustSteam Steam Client safe to use with my Steam account?",
+      "name": "Is RustSteam safe to use with my Steam account?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "RustSteam signs in using the same Steam authentication protocol as the official desktop client and Steam Mobile app (password, Steam Guard, or QR code). Credentials stay locally on your PC in private 0600/0700 storage and are only sent to Steam. RustSteam is MIT open-source with zero telemetry."
@@ -32,26 +32,10 @@
     },
     {
       "@type": "Question",
-      "name": "Can RustSteam Steam Client get me banned in VAC, Easy Anti-Cheat, or BattlEye games?",
+      "name": "Can RustSteam get me banned in VAC, Easy Anti-Cheat, or BattlEye games?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "By default, RustSteam never touches anti-cheat. Games using VAC, Easy Anti-Cheat, or BattlEye always launch through Valve's official Steam client so their anti-cheat runs in a standard supported environment. An optional experimental setting on Linux allows launching them through the windowless Steam host, which is clearly marked experimental and carries ban risk."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How is RustSteam Steam Client different from SteamInRust?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "RustSteam started as a fork of SteamInRust by madonchik123 focused on full Linux support (Wayland and X11, Proton launching, windowless Steam host for native/DRM games, Linux Vulkan Shift+Tab overlay, system tray, and Arch/Debian/Fedora packages) along with declarative themes, live Steam Broadcasts, Steam Input controller settings, and security hardening."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is RustSteam Steam Client related to RustSteam Linux, Cheat Happens RustSteam, or Daturaxoxo/RustSteam?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. RustSteam Steam Client (SegMind25/SteamRust) is an independent open-source Rust desktop client for Steam. It is unrelated to RustSteam Linux (Universal Blue OS), Cheat Happens RustSteam (a game trainer app), Daturaxoxo/RustSteam (a mod launcher), or Steam games titled RustSteam."
       }
     },
     {
@@ -79,13 +63,8 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="logo-fade" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="8">
-      <stop offset="0" stop-color="#DFE3E6" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#DFE3E6" stop-opacity="0"/>
-    </linearGradient>
-    <symbol id="logo" viewBox="0 0 64 64">
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30 L54 8 C49 9 45 12 40 17 C31 26 21 30 11 25 Z" fill="url(#logo-fade)"/>
-      <path d="M6 46 C18 54 30 50 40 40 C46 34 52 30 58 30" fill="none" stroke="#DFE3E6" stroke-width="5" stroke-linecap="round"/>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <image href="../assets/img/logo.svg" width="32" height="32"/>
     </symbol>
   </defs>
 </svg>
@@ -108,7 +87,7 @@
 
 <main id="main" class="wrap">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="../">RustSteam Steam Client</a>
+    <a href="../">RustSteam</a>
     <span aria-hidden="true">/</span>
     <span>FAQ</span>
   </nav>
@@ -116,12 +95,12 @@
   <section class="page-hero">
     <p class="eyebrow">Frequently asked questions</p>
     <h1>Safety, anti-cheat &amp; <span>how RustSteam works</span></h1>
-    <p class="lede">Straight answers about Steam account security, VAC/EAC/BattlEye handling, how RustSteam compares to SteamInRust, and what RustSteam Steam Client is (and isn't).</p>
+    <p class="lede">Straight answers about Steam account security, VAC/EAC/BattlEye handling, and what RustSteam is (and isn't).</p>
   </section>
 
   <section class="faq-list" aria-label="Questions and answers">
     <article class="faq-item">
-      <h2>Is RustSteam Steam Client safe to use with my Steam account?</h2>
+      <h2>Is RustSteam safe to use with my Steam account?</h2>
       <p>RustSteam signs in using the same Steam authentication protocol as the official desktop client and Steam Mobile app (password, Steam Guard, or QR code). Your credentials stay on your machine in private user storage and are only sent directly to Steam. The entire codebase is MIT-licensed on <a class="link" href="https://github.com/SegMind25/SteamRust">GitHub</a> with zero telemetry—outside of Steam, RustSteam only contacts GitHub for updates, an exchange-rate API when checking gift regions, and optionally IsThereAnyDeal if you add your own API key.</p>
     </article>
 
@@ -129,22 +108,6 @@
       <h2>Can RustSteam get me banned in VAC, Easy Anti-Cheat, or BattlEye games?</h2>
       <p><b>By default, no:</b> RustSteam never injects into or modifies anti-cheat games. Any game using VAC, Easy Anti-Cheat, or BattlEye automatically launches through Valve's official Steam client so its anti-cheat runs in a normal supported environment.</p>
       <p>On Linux, there is an opt-in experimental toggle in <b>Settings › Library</b> to run anti-cheat titles via the windowless Steam host; it is off by default and carries a warning because anti-cheat vendors may treat non-standard hosts as unsupported.</p>
-    </article>
-
-    <article class="faq-item">
-      <h2>How is RustSteam Steam Client different from SteamInRust?</h2>
-      <p>RustSteam began as a fork of <a class="link" href="https://github.com/madonchik123/SteamInRust">SteamInRust</a> by madonchik123 and expanded it into a cross-platform Linux + Windows client. RustSteam adds native Wayland and X11 support, Proton launching with per-game compatibility selection and shader cache pre-compilation, a windowless Steam host for native Linux and SteamStub DRM games, a Linux Vulkan Shift+Tab overlay, Wayland/X11 hide-to-tray, native Arch/Debian/Fedora packages, a declarative custom theme engine (including Native Adwaita and Steam Desktop Replica), live Steam Broadcasts, Steam Input controller calibration, and extensive security hardening.</p>
-    </article>
-
-    <article class="faq-item">
-      <h2>Is RustSteam Steam Client related to RustSteam Linux, Cheat Happens RustSteam, or Daturaxoxo/RustSteam?</h2>
-      <p><b>No.</b> Several unrelated projects share the word "RustSteam":</p>
-      <ul class="bullets">
-        <li><b>RustSteam Steam Client</b> (this project, <code>SegMind25/SteamRust</code>): an open-source Rust desktop client for Steam on Linux and Windows.</li>
-        <li><b>RustSteam Linux</b> (Universal Blue): a Linux desktop operating system image.</li>
-        <li><b>Cheat Happens RustSteam</b>: a commercial PC game trainer utility.</li>
-        <li><b>Daturaxoxo/RustSteam</b>: an Unreal Engine mod manager and launcher.</li>
-      </ul>
     </article>
 
     <article class="faq-item">
@@ -159,18 +122,18 @@
 
     <article class="faq-item">
       <h2>What features are still missing?</h2>
-      <p>Big Picture mode, Remote Play, and voice chat are not implemented yet. Store checkout opens Steam's official website as Valve requires. Everything else—store, search, Discovery Queue, Points Shop, library, downloads, friends, chat, community, live broadcasts, Workshop, inventory, Market, trading, Cloud saves, Shift+Tab overlay, themes, and plugins—works natively.</p>
+      <p>Remote Play, game recording and voice chat are not implemented yet. Store checkout opens Steam's official website as Valve requires. Everything else—store, search, Discovery Queue, Points Shop, library, downloads, friends, chat, community, live broadcasts, Workshop, inventory, Market, trading, Cloud saves, Shift+Tab overlay, themes, and plugins—works natively.</p>
     </article>
   </section>
 </main>
 
 <footer>
   <div class="wrap credits">
-    <p>RustSteam Steam Client is open source (MIT), built on <a href="https://github.com/madonchik123/SteamInRust">SteamInRust</a>. Unofficial and not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
+    <p>RustSteam is open source (MIT). Unofficial and not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
   </div>
   <div class="statusbar">
     <div class="wrap">
-      <span>RustSteam Steam Client</span>
+      <span>RustSteam</span>
       <nav aria-label="Footer navigation">
         <a href="../">Home</a>
         <a href="../linux/">Linux &amp; Proton</a>

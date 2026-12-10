@@ -1443,7 +1443,7 @@ extern "C" fn u_ping_from_here(_t: This, _a: *const u8) -> i32 {
 }
 
 extern "C" fn u_ping_to_string(_t: This, _loc: *const u8, buf: *mut c_char, len: i32) {
-    copy_out("sir", buf, len.max(0) as usize);
+    copy_out("ruststeam", buf, len.max(0) as usize);
 }
 
 extern "C" fn u_parse_ping(_t: This, _s: *const c_char, out: *mut u8) -> bool {

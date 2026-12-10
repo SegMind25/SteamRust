@@ -3,7 +3,7 @@
 //! serves at `/my/ajaxgetusernews/`) and Steam's community-wide feed of
 //! popular and recent posts (`/apps/allcontenthome`), plus posting a status.
 //!
-//! Ported from upstream SteamInRust (PR #101 & PR #107 by madonchik123).
+//! Ported from upstream (PR #101 & PR #107).
 
 use crate::market::Web;
 pub use parse::{parse_activity, parse_explore};

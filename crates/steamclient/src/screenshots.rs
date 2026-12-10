@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn names_like_steam() {
-        let dir = std::env::temp_dir().join("sir-shots-test");
+        let dir = std::env::temp_dir().join("ruststeam-shots-test");
         std::fs::create_dir_all(&dir).unwrap();
         let (n, _) = reserve_file(&dir).unwrap();
         assert_ne!(reserve_file(&dir).unwrap().0, n);

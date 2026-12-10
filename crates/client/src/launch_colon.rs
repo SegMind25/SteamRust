@@ -58,7 +58,7 @@ pub(super) fn redirect(cmd: Command, install_dir: &Path) -> Command {
 
 /// A stable, colon-free mount point for `folder` in RustSteam's data folder.
 fn alias_for(folder: &Path) -> Option<PathBuf> {
-    let base = directories::ProjectDirs::from("dev", "SteamInRust", "SteamInRust")?.data_dir().join("mnt");
+    let base = directories::ProjectDirs::from("dev", "RustSteam", "RustSteam")?.data_dir().join("mnt");
     let hash = folder.as_os_str().as_bytes().iter().fold(0x811c_9dc5u32, |h, b| (h ^ *b as u32).wrapping_mul(0x0100_0193));
     let alias = base.join(format!("{hash:08x}"));
     if alias.as_os_str().as_bytes().contains(&b':') {
@@ -156,7 +156,7 @@ mod tests {
     /// A program under a colon path runs, from the colon-free path.
     #[test]
     fn runs_a_game_from_a_colon_free_path() {
-        let base = std::env::temp_dir().join(format!("sir-colon-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-colon-{}", std::process::id()));
         let game = base.join("usb-0:0-part1").join("steamapps").join("common").join("Game");
         std::fs::create_dir_all(&game).unwrap();
         let script = game.join("run.sh");
@@ -177,7 +177,7 @@ mod tests {
     /// applies: it's added after the wrapper.
     #[test]
     fn works_with_a_launch_options_wrapper() {
-        let base = std::env::temp_dir().join(format!("sir-colon-w-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-colon-w-{}", std::process::id()));
         let game = base.join("drive-1:2").join("Game");
         std::fs::create_dir_all(&game).unwrap();
         let script = game.join("run.sh");

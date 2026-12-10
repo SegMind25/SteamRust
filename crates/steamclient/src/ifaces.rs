@@ -1287,7 +1287,7 @@ fn write_file(path: &std::path::Path, data: &[u8]) -> bool {
         let _ = std::fs::create_dir_all(dir);
     }
     // Write next to it, then swap in, so a crash never leaves half a save.
-    let tmp = path.with_extension("steaminrust-tmp");
+    let tmp = path.with_extension("ruststeam-tmp");
     std::fs::write(&tmp, data).and_then(|_| std::fs::rename(&tmp, path)).is_ok()
 }
 
@@ -1404,7 +1404,7 @@ fn list_remote() -> Vec<(String, i32)> {
             if p.is_dir() {
                 walk(&p, base, out);
             } else if let (Ok(rel), Ok(m)) = (p.strip_prefix(base), e.metadata()) {
-                if p.extension().is_some_and(|x| x == "steaminrust-tmp") {
+                if p.extension().is_some_and(|x| x == "ruststeam-tmp") {
                     continue;
                 }
                 out.push((rel.to_string_lossy().replace('\\', "/"), m.len().min(i32::MAX as u64) as i32));

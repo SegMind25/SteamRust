@@ -58,11 +58,11 @@ fn copy(from: &Path, to: &Path) -> Result {
     fs::copy(from, to).map(|_| ()).map_err(|e| format!("copy {}: {e}", from.display()))
 }
 
-/// A 32-bit MinGW gcc: SIR_MINGW32 (its bin folder), i686-w64-mingw32-gcc
+/// A 32-bit MinGW gcc: RUSTSTEAM_MINGW32 (its bin folder), i686-w64-mingw32-gcc
 /// on PATH, or the usual install folders (WinLibs in C:\tools, MSYS2).
 fn gcc32() -> Option<PathBuf> {
     let exe = "i686-w64-mingw32-gcc.exe";
-    if let Some(dir) = std::env::var_os("SIR_MINGW32") {
+    if let Some(dir) = std::env::var_os("RUSTSTEAM_MINGW32") {
         return Some(Path::new(&dir).join(exe)).filter(|p| p.exists());
     }
     let usual = [r"C:\tools\winlibs32\mingw32\bin", r"C:\msys64\mingw32\bin", r"C:\mingw32\bin"].map(PathBuf::from);
@@ -73,7 +73,7 @@ fn gcc32() -> Option<PathBuf> {
 /// finds it in target/i686-pc-windows-gnu/<profile>/ while developing.
 fn steamclient32(release: bool) -> Result<PathBuf> {
     let root = root();
-    let gcc = gcc32().ok_or("no 32-bit MinGW found: install one (e.g. WinLibs i686) and set SIR_MINGW32 to its bin folder")?;
+    let gcc = gcc32().ok_or("no 32-bit MinGW found: install one (e.g. WinLibs i686) and set RUSTSTEAM_MINGW32 to its bin folder")?;
     let status = Command::new("rustup").args(["target", "add", "i686-pc-windows-gnu"]).status();
     if !status.is_ok_and(|s| s.success()) {
         return Err("rustup target add i686-pc-windows-gnu failed".into());
@@ -109,9 +109,9 @@ fn package() -> Result {
     // On-demand WebView2 helper for games that call ISteamHTMLSurface::LoadURL.
     copy(&release.join("ruststeam-html-helper.exe"), &stage.join("ruststeam-html-helper.exe"))?;
     // SDL3 reads PlayStation, Switch and other non-Xbox controllers for games
-    // (crates/client/src/pads.rs). Prefer SIR_SDL3 if set, otherwise use the
+    // (crates/client/src/pads.rs). Prefer RUSTSTEAM_SDL3 if set, otherwise use the
     // vendored official build and include its zlib license notice.
-    let sdl = std::env::var_os("SIR_SDL3")
+    let sdl = std::env::var_os("RUSTSTEAM_SDL3")
         .map(PathBuf::from)
         .filter(|p| p.is_file())
         .or_else(|| {
@@ -128,7 +128,7 @@ fn package() -> Result {
                 copy(&lic, &stage.join("SDL3-LICENSE.txt"))?;
             }
         }
-        None => eprintln!("warning: SIR_SDL3 not set and vendor/sdl3/SDL3.dll missing: games will only see Xbox controllers (no SDL3.dll)."),
+        None => eprintln!("warning: RUSTSTEAM_SDL3 not set and vendor/sdl3/SDL3.dll missing: games will only see Xbox controllers (no SDL3.dll)."),
     }
 
     // The same DLL for 32-bit games, when a 32-bit MinGW is around.
@@ -143,7 +143,7 @@ fn package() -> Result {
     let payload = pkg.join("payload.zip");
     zip_dir(&stage, &payload)?;
 
-    cargo(&root, &["build", "--release", "-p", "installer"], &[("SIR_PAYLOAD", payload.as_os_str())], None)?;
+    cargo(&root, &["build", "--release", "-p", "installer"], &[("RUSTSTEAM_PAYLOAD", payload.as_os_str())], None)?;
     copy(&release.join("RustSteam-Setup.exe"), &dist.join(format!("RustSteam-Setup-{version}.exe")))?;
     copy(&payload, &dist.join(format!("RustSteam-{version}-portable.zip")))?;
 

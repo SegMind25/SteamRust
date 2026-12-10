@@ -3,7 +3,7 @@
 //! activity and a page of each section of the community-wide feed. Prints
 //! counts and kinds only (no names), so the output is safe to share.
 //!
-//! Ported from upstream SteamInRust (PR #101 by madonchik123).
+//! Ported from upstream (PR #101).
 
 use client::feed::{ExploreQuery, Section};
 use client::hub::{Request, Response};

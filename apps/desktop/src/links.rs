@@ -638,7 +638,7 @@ mod ipc_auth_tests {
 
     #[test]
     fn activation_forwarding_falls_back_to_a_legacy_listener() {
-        let dir = std::env::temp_dir().join(format!("sir-links-legacy-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-links-legacy-test-{}", std::process::id()));
         let path = dir.join("links.token");
         let token = generate_token();
         write_token_file(&path, &token).unwrap();
@@ -665,7 +665,7 @@ mod ipc_auth_tests {
 
     #[test]
     fn authenticates_and_bounds_localhost_forwarding() {
-        let dir = std::env::temp_dir().join(format!("sir-links-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-links-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let tok_path = dir.join("cfg").join("links.token");
         let token = generate_token();

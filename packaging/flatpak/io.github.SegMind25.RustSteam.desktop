@@ -6,4 +6,4 @@ Exec=ruststeam
 Icon=io.github.SegMind25.RustSteam
 Terminal=false
 Categories=Game;
-StartupWMClass=SteamInRust
+StartupWMClass=RustSteam

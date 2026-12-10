@@ -1,4 +1,4 @@
-//! Store: microtrailers on hover, adapted from upstream work by `madonchik123`
+//! Store: microtrailers on hover, adapted from upstream work
 //! (PR #64 `2e6e660` & PR #113 `c23b851`).
 //!
 //! A card's art swaps into the game's short silent clip while the pointer rests

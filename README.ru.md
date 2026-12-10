@@ -263,8 +263,6 @@ Conventional Commits (`feat: …`, `fix: …`): из них собираются
 
 ## Благодарности
 
-Форк [Aurora](https://github.com/mollie2999/Aurora) (mollie2999), основанного на
-[SteamInRust](https://github.com/madonchik123/SteamInRust) (madonchik123).
 Шрифты: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), [Geist](https://github.com/vercel/geist-font)
 и [Inter](https://rsms.me/inter/) (OFL). Палитра по мотивам Sweetie 16 (GrafxKid). Иконки: [Phosphor](https://phosphoricons.com) (MIT).
 Описания протокола: [SteamDatabase/Protobufs](https://github.com/SteamDatabase/Protobufs).

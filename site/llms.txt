@@ -1,6 +1,6 @@
-# RustSteam Steam Client
+# RustSteam
 
-> RustSteam Steam Client is an unofficial, free, open-source (MIT) Steam desktop client for Linux and Windows written in Rust with egui. It replaces the official Chromium-based Steam interface (`steamwebhelper`) with a single native process using ~166 MB idle RAM instead of ~1,408 MB on Linux. It started as a Linux-first fork of SteamInRust and supports Wayland, X11, Proton, Steam DRM, and Windows 10/11.
+> RustSteam is an unofficial, free, open-source (MIT) Steam desktop client for Linux and Windows written in Rust with egui. It replaces the official Chromium-based Steam interface (`steamwebhelper`) with a single native process using ~166 MB idle RAM instead of ~1,408 MB on Linux. It supports Wayland, X11, Proton, Steam DRM, and Windows 10/11.
 
 RustSteam signs in directly to the user's own Steam account (password, Steam Guard, or QR code) and communicates with Steam's servers directly. It is not affiliated with or endorsed by Valve, and it is unrelated to RustSteam Linux (Universal Blue), Cheat Happens RustSteam, or Daturaxoxo/RustSteam.
 
@@ -16,7 +16,7 @@ RustSteam signs in directly to the user's own Steam account (password, Steam Gua
   - Program size: 46 MB vs 2,129 MB (46x smaller)
 - **Core features:** Store with search, Discovery Queue, Points Shop, and native Linux trailers; Library with collections, non-Steam games, game move/backup/restore; fast parallel depot downloader; Friends, Activity Feed, Chat, Community & Live Broadcasts; Workshop; Inventory, Market & Trading; Steam Cloud; offline mode; Vulkan & D3D11/D3D12 Shift+Tab in-game overlay with FPS HUD, notes, and F12 screenshots; Wayland/X11 system tray; Steam Input controller settings; declarative custom themes (including NEVKO, Native Adwaita, Steam Desktop Replica); Rhai plugins; English, Russian, French, and Spanish UI.
 - **Linux game launching:** Native Linux games run directly on a windowless Steam host; Windows games run via Proton (with per-game Proton selection and shader cache pre-compilation); SteamStub DRM games run via Proton on the windowless Steam host (fail-closed ownership checks via Valve's engine); anti-cheat games (VAC, Easy Anti-Cheat, BattlEye) launch through the official Steam client by default.
-- **Not yet supported:** Big Picture, Remote Play, voice chat. Checkout opens Steam's website.
+- **Not yet supported:** Remote Play, game recording, voice chat. Checkout opens Steam's website.
 
 ## Documentation & pages
 
@@ -24,9 +24,8 @@ RustSteam signs in directly to the user's own Steam account (password, Steam Gua
 - [Linux, Wayland & Proton Guide](https://segmind25.github.io/SteamRust/linux/)
 - [RustSteam vs Steam Benchmarks](https://segmind25.github.io/SteamRust/benchmarks/)
 - [Download & Install Guide](https://segmind25.github.io/SteamRust/install/)
-- [FAQ: Safety, Anti-Cheat & RustSteam vs SteamInRust](https://segmind25.github.io/SteamRust/faq/)
+- [FAQ: Safety, Anti-Cheat & RustSteam vs RustSteam](https://segmind25.github.io/SteamRust/faq/)
 - [GitHub Repository](https://github.com/SegMind25/SteamRust)
 - [Latest Release](https://github.com/SegMind25/SteamRust/releases/latest)
 - [Changelog](https://github.com/SegMind25/SteamRust/blob/main/CHANGELOG.md)
 - [Linux Benchmark Methodology & Script](https://github.com/SegMind25/SteamRust/blob/main/docs/benchmarks-linux.md)
-- [Upstream project (SteamInRust)](https://github.com/madonchik123/SteamInRust)

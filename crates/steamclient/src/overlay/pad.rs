@@ -1,4 +1,4 @@
-//! Controllers and the overlay (adapted from upstream PR #112 by madonchik123).
+//! Controllers and the overlay (adapted from upstream PR #112).
 //!
 //! - While the overlay is open the game reads a neutral controller: XInput's
 //!   `XInputGetState` (and ordinal 100, `XInputGetStateEx`) report nothing pressed

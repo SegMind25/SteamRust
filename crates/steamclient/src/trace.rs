@@ -1,5 +1,5 @@
 //! Call tracing for working out what a game (or Steam's DRM wrapper) asks
-//! for, written to the steamclient log (STEAMINRUST_STEAMCLIENT_LOG):
+//! for, written to the steamclient log (RUSTSTEAM_STEAMCLIENT_LOG):
 //!
 //! - every export call, with its first arguments and result;
 //! - every call to an interface method we don't implement (those answer 0),

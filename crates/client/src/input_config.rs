@@ -827,7 +827,7 @@ mod tests {
 
     #[test]
     fn prefers_xbox_mappings() {
-        let dir = std::env::temp_dir().join("sir-input-config-test");
+        let dir = std::env::temp_dir().join("ruststeam-input-config-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("cfg")).unwrap();
         std::fs::write(dir.join("cfg").join("ps4.vdf"), "\"controller_mappings\" { \"controller_type\" \"controller_ps4\" \"binding\" \"game_action set a\" }").unwrap();
@@ -850,7 +850,7 @@ mod tests {
         assert_eq!(sets[2].name, "Aim");
         assert!(sets[2].is_layer);
 
-        let root = std::env::temp_dir().join(format!("sir-input-inspect-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-input-inspect-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let steam = root.join("steam");
         let game = root.join("game");
@@ -878,7 +878,7 @@ mod tests {
 
     #[test]
     fn resolves_localized_template_titles_and_deduplicates_steam_templates() {
-        let root = std::env::temp_dir().join(format!("sir-input-templates-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-input-templates-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let tdir = root.join("controller_base").join("templates");
         std::fs::create_dir_all(&tdir).unwrap();

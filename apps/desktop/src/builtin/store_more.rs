@@ -1,7 +1,7 @@
 //! Store: filtered browsing, wishlist (sort, filter, list/grid, drag & rank reorder),
 //! cart (with gifting), and price history.
 //! Enriched rows, Clear (n) filter header, skeleton placeholders, and wishlist
-//! rank reordering adapted from upstream work by `madonchik123` (PR #68, #74, #108, #116).
+//! rank reordering adapted from upstream work (PR #68, #74, #108, #116).
 
 use super::{Load, Shared, Store, View};
 use client::Command;

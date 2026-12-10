@@ -57,12 +57,12 @@ pub enum Request {
     /// Add an item or guide to your favorites, or take it out.
     Favorite { app_id: AppId, file_id: u64, add: bool },
     /// Your friends' activity feed (`start` = 0 for the newest, else the
-    /// `next` time of the page before). Read-only (madonchik123 PR #101).
+    /// `next` time of the page before). Read-only (upstream PR #101).
     Activity { start: u64, language: String },
-    /// Steam's community-wide feed of popular or recent posts (madonchik123 PR #101).
+    /// Steam's community-wide feed of popular or recent posts (upstream PR #101).
     Explore(crate::feed::ExploreQuery),
     /// Post a status for your friends (public to them, under your name),
-    /// tagged with a game (`app_id` 0: none). The user starts it (madonchik123 PR #107).
+    /// tagged with a game (`app_id` 0: none). The user starts it (upstream PR #107).
     PostStatus { text: String, app_id: AppId },
 }
 

@@ -1,7 +1,7 @@
 //! A game's reviews in a window, shared by the library and the store: what
 //! players say (Steam's review feed with polarity, sort, time-window and
 //! language filters), and your own review, which you can write, edit or delete.
-//! Filter controls adapted from upstream work by `madonchik123` (PR #74 `be8d333`).
+//! Filter controls adapted from upstream work (PR #74 `be8d333`).
 
 use client::Command;
 use egui::{Align, Layout, Margin, Ui, vec2};

@@ -241,7 +241,7 @@ impl LivePlayer {
             };
             let whitelist = if uses_local_proxy { "http,https,tls,tcp,crypto" } else { "https,tls,tcp,crypto" };
 
-            let bin = std::env::var("STEAMINRUST_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+            let bin = std::env::var("RUSTSTEAM_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
 
             // FFmpeg writes PCM to its full-duplex stdin socket. -nostdin
             // disables interactive reads, leaving stderr for diagnostics.

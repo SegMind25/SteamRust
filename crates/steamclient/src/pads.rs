@@ -1373,7 +1373,7 @@ mod tests {
             eprintln!("no XInput DLL on this system: skipped");
             return;
         }
-        let name = format!("Local\\sir-pads-test-{}", std::process::id());
+        let name = format!("Local\\ruststeam-pads-test-{}", std::process::id());
         let h = unsafe { CreateFileMappingW(-1, std::ptr::null(), 0x4, 0, std::mem::size_of::<Shared>() as u32, wide(&name).as_ptr()) };
         assert!(!h.is_null());
         unsafe { std::env::set_var(pads_shm::ENV_PADS, &name) };
@@ -1428,11 +1428,11 @@ mod tests {
     }
 
     #[test]
-    fn open_shm_rejects_non_sir_pads_names() {
+    fn open_shm_rejects_non_ruststeam_pads_names() {
         let rogue = format!("Local\\evil-pads-{}", std::process::id());
         let h = unsafe { CreateFileMappingW(-1, std::ptr::null(), 0x4, 0, std::mem::size_of::<Shared>() as u32, wide(&rogue).as_ptr()) };
         assert!(!h.is_null());
-        assert!(open_shm(&rogue).is_none(), "must reject mapping names outside Local\\sir-pads-");
+        assert!(open_shm(&rogue).is_none(), "must reject mapping names outside Local\\ruststeam-pads-");
     }
 }
 

@@ -1290,8 +1290,8 @@ mod tests {
         let base_target = |config| Target {
             app_id: 10,
             steam_id: 76561197960265729, // account = 1
-            install_dir: PathBuf::from("/tmp/sir-cloud-game"),
-            steam_root: Some(PathBuf::from("/tmp/sir-cloud-steam")),
+            install_dir: PathBuf::from("/tmp/ruststeam-cloud-game"),
+            steam_root: Some(PathBuf::from("/tmp/ruststeam-cloud-steam")),
             config,
             cell_id: 0,
             prefix_user: None,
@@ -1319,15 +1319,15 @@ mod tests {
         let t_ruled = base_target(Some(cfg));
         assert_eq!(
             t_ruled.local_path("%GameInstall%Saves/1/slot1.sav").unwrap(),
-            PathBuf::from("/tmp/sir-cloud-game/Saves/1/slot1.sav")
+            PathBuf::from("/tmp/ruststeam-cloud-game/Saves/1/slot1.sav")
         );
         assert_eq!(
             t_ruled.local_path("%GameInstall%Saves/{Steam3AccountID}/slot1.sav").unwrap(),
-            PathBuf::from("/tmp/sir-cloud-game/Saves/1/slot1.sav")
+            PathBuf::from("/tmp/ruststeam-cloud-game/Saves/1/slot1.sav")
         );
         assert_eq!(
             t_ruled.local_path("%GameInstall%Profiles/deep/sub/user.cfg").unwrap(),
-            PathBuf::from("/tmp/sir-cloud-game/Profiles/deep/sub/user.cfg")
+            PathBuf::from("/tmp/ruststeam-cloud-game/Profiles/deep/sub/user.cfg")
         );
         assert!(t_ruled.local_path("%GameInstall%version.dll").is_none());
         assert!(t_ruled.local_path("%GameInstall%Saves/1/evil.dll").is_none());
@@ -1343,8 +1343,8 @@ mod tests {
         let mut t = Target {
             app_id: 10,
             steam_id: 76561197960265729,
-            install_dir: PathBuf::from("/tmp/sir-cloud-game"),
-            steam_root: Some(PathBuf::from("/tmp/sir-cloud-steam")),
+            install_dir: PathBuf::from("/tmp/ruststeam-cloud-game"),
+            steam_root: Some(PathBuf::from("/tmp/ruststeam-cloud-steam")),
             config: None,
             cell_id: 0,
             prefix_user: None,
@@ -1364,7 +1364,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn rejects_intermediate_symlinks_under_save_root() {
-        let root = std::env::temp_dir().join(format!("sir-cloud-sym-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-cloud-sym-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let game = root.join("game");
         let outside = root.join("outside");

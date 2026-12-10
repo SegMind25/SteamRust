@@ -296,7 +296,7 @@ mod tests {
 
     #[test]
     fn add_remove_and_history_cap_work() {
-        let dir = std::env::temp_dir().join(format!("sir-servers-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-servers-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 

@@ -476,9 +476,8 @@ async fn latest() -> Result<Option<Release>, String> {
     if rel.draft || rel.prerelease {
         return Ok(None);
     }
-    // "SteamInRust-Setup…" is the same setup under its name from before the rename.
     let setup_named = |prefix: &str| rel.assets.iter().find(|a| a.name.starts_with(prefix) && is_safe_setup_name(&a.name));
-    let Some(setup) = setup_named("RustSteam-Setup").or_else(|| setup_named("SteamInRust-Setup")) else { return Ok(None) };
+    let Some(setup) = setup_named("RustSteam-Setup") else { return Ok(None) };
     Ok(Some(Release {
         version: rel.tag_name.trim_start_matches('v').to_string(),
         notes: rel.body.unwrap_or_default(),
@@ -847,7 +846,7 @@ mod tests {
         use sha2::{Digest, Sha256};
 
         assert!(super::is_safe_setup_name("RustSteam-Setup-0.9.1.exe"));
-        assert!(super::is_safe_setup_name("SteamInRust-Setup.EXE"));
+        assert!(super::is_safe_setup_name("RustSteam-Setup.EXE"));
         for bad in [
             "",
             ".exe",
@@ -869,7 +868,7 @@ mod tests {
         // Updates dir lives under config_dir/updates, never std::env::temp_dir().
         assert_eq!(super::updates_dir(), client::store::config_dir().join("updates"));
 
-        let base = std::env::temp_dir().join(format!("sir-upd-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("ruststeam-upd-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let updates = base.join("cfg").join("updates");
 

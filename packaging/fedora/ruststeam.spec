@@ -46,7 +46,7 @@ Exec=ruststeam
 Icon=ruststeam
 Terminal=false
 Categories=Game;
-StartupWMClass=SteamInRust
+StartupWMClass=RustSteam
 DESKTOP
 
 %files

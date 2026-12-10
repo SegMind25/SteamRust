@@ -10,7 +10,7 @@
 //! Also includes the Discussions landing and links to RustSteam's Friends & Chat
 //! page, Workshop, Market listings, and Broadcasts.
 //!
-//! Ported and adapted from upstream SteamInRust (PR #101 & PR #107 by madonchik123).
+//! Ported and adapted from upstream (PR #101 & PR #107).
 
 mod demo_data;
 

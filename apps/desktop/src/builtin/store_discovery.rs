@@ -1,5 +1,5 @@
 //! Store: interactive Discovery Queue walkthrough, ported and adapted from
-//! upstream work by `madonchik123` (PR #62 `731cef2`).
+//! upstream work (PR #62 `731cef2`).
 //!
 //! Steps through recommended games one at a time with Previous, Follow,
 //! Not interested, Wishlist, Next in queue, and Start another queue.

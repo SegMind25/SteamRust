@@ -724,7 +724,7 @@ mod exec_tests {
     #[test]
     fn marks_programs_executable() {
         use std::os::unix::fs::PermissionsExt;
-        let p = std::env::temp_dir().join(format!("sir-exec-{}", std::process::id()));
+        let p = std::env::temp_dir().join(format!("ruststeam-exec-{}", std::process::id()));
         std::fs::write(&p, b"x").unwrap();
         std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o644)).unwrap();
         super::make_executable(&p).unwrap();
@@ -735,7 +735,7 @@ mod exec_tests {
     #[test]
     fn detects_elf_and_shebang_without_flag() {
         use std::os::unix::fs::{PermissionsExt, symlink};
-        let root = std::env::temp_dir().join(format!("sir-magic-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-magic-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
 
@@ -774,7 +774,7 @@ mod exec_tests {
     #[tokio::test]
     async fn install_marks_unflagged_elf_and_shebang_executable() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("sir-install-magic-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-install-magic-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let dir = root.join("game");
         fs::create_dir_all(&dir).unwrap();
@@ -836,7 +836,7 @@ mod security_tests {
 
     #[tokio::test]
     async fn rejects_traversal_reserved_and_sirpart_manifest_names() {
-        let root = std::env::temp_dir().join(format!("sir-aur02-trav-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-rs02-trav-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let dir = root.join("game");
         fs::create_dir_all(&dir).unwrap();
@@ -872,7 +872,7 @@ mod security_tests {
     #[tokio::test]
     async fn rejects_symlink_escape_and_old_manifest_traversal() {
         use std::os::unix::fs::symlink;
-        let root = std::env::temp_dir().join(format!("sir-aur02-sym-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-rs02-sym-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let outside = root.join("outside");
         let dir = root.join("game");
@@ -917,7 +917,7 @@ mod security_tests {
 
     #[tokio::test]
     async fn does_not_skip_existing_file_when_manifest_sha_is_empty() {
-        let root = std::env::temp_dir().join(format!("sir-aur02-sha-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ruststeam-rs02-sha-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let dir = root.join("game");
         fs::create_dir_all(&dir).unwrap();

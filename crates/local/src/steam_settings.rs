@@ -90,7 +90,7 @@ pub(crate) fn write_vdf_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()>
             h.write_u32(pid);
             h.write_u64(seq);
             let tag = h.finish();
-            let candidate = dir.join(format!(".{base_name}.{pid}-{seq}-{tag:016x}.steaminrust-tmp"));
+            let candidate = dir.join(format!(".{base_name}.{pid}-{seq}-{tag:016x}.ruststeam-tmp"));
             let mut opts = std::fs::OpenOptions::new();
             opts.write(true).create_new(true);
             #[cfg(unix)]
@@ -217,7 +217,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn set_uses_excl_temp_and_never_follows_planted_tmp_symlink() {
-        let dir = std::env::temp_dir().join(format!("sir-steam-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-steam-settings-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let cfg_dir = dir.join("config");
         std::fs::create_dir_all(&cfg_dir).unwrap();
@@ -226,8 +226,8 @@ mod tests {
 
         let victim = dir.join("victim.txt");
         std::fs::write(&victim, "keep-me").unwrap();
-        // Plant the old predictable `.vdf.steaminrust-tmp` symlink!
-        let planted = vdf_path.with_extension("vdf.steaminrust-tmp");
+        // Plant the old predictable `.vdf.ruststeam-tmp` symlink!
+        let planted = vdf_path.with_extension("vdf.ruststeam-tmp");
         std::os::unix::fs::symlink(&victim, &planted).unwrap();
 
         assert_eq!(set(&dir, Setting::DownloadsDuringGameplay, false), Ok(true));

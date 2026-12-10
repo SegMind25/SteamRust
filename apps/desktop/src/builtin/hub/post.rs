@@ -4,7 +4,7 @@
 //!
 //! Read-only: the counts under a post open it, they don't vote.
 //!
-//! Ported and adapted from upstream SteamInRust (PR #101 by madonchik123).
+//! Ported and adapted from upstream (PR #101).
 
 use client::State;
 use client::feed::{Post, PostKind};

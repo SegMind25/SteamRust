@@ -438,7 +438,7 @@ fn no_animations(ctx: &egui::Context) {
 /// The helper window whose frames run the in-game overlay (see
 /// `overlay::keep_ticking`).
 pub fn tick() -> egui::ViewportId {
-    egui::ViewportId::from_hash_of("steaminrust-ingame-tick")
+    egui::ViewportId::from_hash_of("ruststeam-ingame-tick")
 }
 
 /// Ask for an in-game overlay frame after `delay`: on the helper window, and

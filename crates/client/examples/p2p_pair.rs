@@ -27,7 +27,7 @@ fn main() {
         let start = |role: &str, token: &str, peer: u64| {
             Command::new(&probe)
                 .args(["--direct", &dll, "--role", role, "--peer", &peer.to_string()])
-                .env("STEAMINRUST_IPC", server.env_value(token))
+                .env("RUSTSTEAM_IPC", server.env_value(token))
                 .stdout(Stdio::inherit())
                 .spawn()
                 .expect("start probe")

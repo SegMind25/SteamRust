@@ -16,7 +16,7 @@ pub enum WeightPreset {
 #[serde(rename_all = "snake_case")]
 pub enum WidgetStyle {
     #[default]
-    #[serde(rename = "ruststeam", alias = "aurora")]
+    #[serde(rename = "ruststeam")]
     RustSteam,
     Adwaita,
     /// RustSteam's pixel-art look: square corners, chunky 2 px outlines and

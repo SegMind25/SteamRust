@@ -1,7 +1,7 @@
 //! Store: rendered natively from Steam's store JSON (no web view).
 //! Payment is the only step that leaves the app: Steam only accepts it on its website.
 //! Search suggestions, redesigned Store bar, Discovery Queue walkthrough,
-//! microtrailers on hover, and wishlist reordering adapted from upstream work by `madonchik123`.
+//! microtrailers on hover, and wishlist reordering adapted from upstream work.
 
 use ui::widgets::EditMenu;
 use i18n::t;
