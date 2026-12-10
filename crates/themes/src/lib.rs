@@ -1,4 +1,4 @@
-//! # Aurora Declarative Theme Engine
+//! # RustSteam Declarative Theme Engine
 //!
 //! Manages theme packages (`<config_dir>/themes/<id>/`), CSS-like box-model
 //! declarative UI trees (`layout.toml`), per-theme user option overrides
@@ -128,8 +128,8 @@ impl ThemeManager {
         }
     }
 
-    /// Ensure built-in themes bundled with Aurora are installed in `themes_dir`
-    /// and upgraded when Aurora ships newer versions.
+    /// Ensure built-in themes bundled with RustSteam are installed in `themes_dir`
+    /// and upgraded when RustSteam ships newer versions.
     pub fn sync_bundled_themes(&self) -> Result<BundledSyncReport, Error> {
         bundled::sync_bundled_themes(&self.themes_dir, &self.data_dir)
     }
@@ -230,7 +230,7 @@ impl ThemeManager {
         }
     }
 
-    /// Activate a theme by id, or pass `None` to return to Aurora's default UI.
+    /// Activate a theme by id, or pass `None` to return to RustSteam's default UI.
     pub fn activate(&mut self, id: Option<&str>) -> Result<(), Error> {
         match id {
             None => {
@@ -675,7 +675,7 @@ mod tests {
         assert!(resolved.custom_fonts.is_some());
         assert!(resolved.layout.shell.iter().any(|node| matches!(node, Node::Panel { side: PanelSide::Top, size: Some(44.0), .. })), "Adwaita should provide its compact header");
         assert!(resolved.layout.shell.iter().any(|node| matches!(node, Node::Panel { side: PanelSide::Bottom, size: Some(28.0), .. })), "Adwaita should provide its compact footer");
-        assert!(resolved.layout.library.is_empty(), "Adwaita should retain Aurora's default library");
+        assert!(resolved.layout.library.is_empty(), "Adwaita should retain RustSteam's default library");
         assert!(manager.set_native_appearance(native::NativeAppearance { dark: Some(true), ..Default::default() }));
         assert!(manager.resolved.as_ref().unwrap().theme.dark);
         assert!(!manager.set_native_appearance(native::NativeAppearance { dark: Some(true), ..Default::default() }));
@@ -733,7 +733,7 @@ mod tests {
     fn temp_dir(label: &str) -> PathBuf {
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "aurora-declarative-themes-test-{}-{}-{n}",
+            "ruststeam-declarative-themes-test-{}-{}-{n}",
             std::process::id(),
             label
         ));
@@ -1052,7 +1052,7 @@ style = { bg = "$chrome", border_right = { width = 1, color = "$border" }, paddi
 
       [[shell.children.children.children]]
       type = "text"
-      value = "Aurora"
+      value = "RustSteam"
       style = { font_size = 16, font_weight = "bold", color = "$text" }
 
     [[shell.children.children]]

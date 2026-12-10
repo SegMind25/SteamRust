@@ -46,8 +46,8 @@ unsafe extern "system" fn forward_profile(this: *mut c_void, dialog: *const c_ch
         && unsafe { std::ffi::CStr::from_ptr(dialog) } == c"steamid"
         && PROFILES.get().is_some_and(|sender| sender.try_send(target).is_ok())
     {
-        // Aurora owns this request. Activating a second overlay can steal
-        // the focus Aurora just took from the game.
+        // RustSteam owns this request. Activating a second overlay can steal
+        // the focus RustSteam just took from the game.
         return;
     }
     // Preserve Valve's dispatch for unsupported or undeliverable requests.

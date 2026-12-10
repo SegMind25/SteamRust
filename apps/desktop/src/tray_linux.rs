@@ -101,7 +101,7 @@ fn item(text: impl AsRef<str>, cmd: TrayCmd, raise: bool) -> MenuItem<Sni> {
 
 impl ksni::Tray for Sni {
     fn id(&self) -> String {
-        "aurora".into()
+        "ruststeam".into()
     }
 
     fn title(&self) -> String {
@@ -171,7 +171,7 @@ impl ksni::Tray for Sni {
             item(with(t!("Downloads"), d.download.clone()), TrayCmd::Page("downloads"), true),
             item(t!("Settings"), TrayCmd::Page("settings"), true),
             MenuItem::Separator,
-            item(t!("Exit Aurora"), TrayCmd::Exit, true),
+            item(t!("Exit RustSteam"), TrayCmd::Exit, true),
         ]);
         menu
     }

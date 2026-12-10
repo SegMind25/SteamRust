@@ -1,5 +1,5 @@
 //! Minimal Hyprland IPC helpers for locating game/overlay windows,
-//! and moving, raising and focusing Aurora's fallback overlay across workspaces.
+//! and moving, raising and focusing RustSteam's fallback overlay across workspaces.
 
 use std::ffi::OsStr;
 use std::io::{Read, Write};
@@ -105,7 +105,7 @@ impl HyprMonitor {
     }
 }
 
-/// Parameters for placing and raising Aurora's fallback overlay window.
+/// Parameters for placing and raising RustSteam's fallback overlay window.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OverlayPlacement<'a> {
     pub overlay_addr: &'a str,
@@ -436,7 +436,7 @@ pub fn find_window_by_pid_title(pids: &[u32], title: &str) -> Option<HyprWindow>
     select_window_by_pid_title(&all, pids, title).cloned()
 }
 
-/// Select Aurora's overlay viewport window belonging to `our_pid`.
+/// Select RustSteam's overlay viewport window belonging to `our_pid`.
 pub fn select_overlay_window<'a>(
     windows: &'a [HyprWindow],
     our_pid: u32,
@@ -448,7 +448,7 @@ pub fn select_overlay_window<'a>(
         .max_by_key(|w| (w.mapped as u8, !w.hidden as u8, window_area(w)))
 }
 
-/// Find Aurora's overlay window managed by Hyprland.
+/// Find RustSteam's overlay window managed by Hyprland.
 pub fn find_overlay_window(our_pid: u32, overlay_title: &str) -> Option<HyprWindow> {
     let all = clients();
     select_overlay_window(&all, our_pid, overlay_title).cloned()
@@ -669,7 +669,7 @@ fn place_overlay_with(
     dispatch_one_with_fallback(syntax, |s| raise_command(p.overlay_addr, s), &mut query)
 }
 
-/// Place Aurora's overlay above the game without changing the game's fullscreen mode.
+/// Place RustSteam's overlay above the game without changing the game's fullscreen mode.
 pub fn place_overlay_on_workspace(p: &OverlayPlacement<'_>) -> Result<(), String> {
     let mut syntax = load_dispatch_syntax();
     let res = place_overlay_with(p, &mut syntax, ipc_query);
@@ -810,8 +810,8 @@ mod tests {
             {
                 "address": "0x10",
                 "pid": 100,
-                "title": "Aurora",
-                "class": "aurora",
+                "title": "RustSteam",
+                "class": "ruststeam",
                 "workspace": { "id": 1, "name": "1" },
                 "monitor": 0,
                 "mapped": true,
@@ -855,8 +855,8 @@ mod tests {
             {
                 "address": "0x40",
                 "pid": 100,
-                "title": "Aurora Overlay",
-                "class": "aurora",
+                "title": "RustSteam Overlay",
+                "class": "ruststeam",
                 "workspace": { "id": 1, "name": "1" },
                 "monitor": 0,
                 "mapped": true,
@@ -875,7 +875,7 @@ mod tests {
         let by_title =
             select_window_by_pid_title(&clients, &[999], "My Game").expect("fallback title");
         assert_eq!(by_title.address, "0x30");
-        let ov = select_overlay_window(&clients, 100, "Aurora Overlay").expect("overlay window");
+        let ov = select_overlay_window(&clients, 100, "RustSteam Overlay").expect("overlay window");
         assert_eq!(ov.address, "0x40");
     }
 

@@ -2,7 +2,7 @@
 //!
 //! Each function matches the C++ method it stands in for: `this` first, then
 //! the method's arguments; methods returning a class take a hidden return
-//! pointer right after `this`. Data comes from the session Aurora sent
+//! pointer right after `this`. Data comes from the session RustSteam sent
 //! at start-up; slow things (storing stats, other players' stats) run on a
 //! thread and finish as Steam API call results.
 
@@ -161,7 +161,7 @@ pub fn imp(kind: &str, name: &str) -> Option<Fp> {
         ("ISteamRemoteStorage", "GetQuota32") => f!(rs_quota32),
 
         // ISteamHTMLSurface (complete CreateBrowser and spawn on-demand
-        // aurora-html-helper on LoadURL for interactive sign-in flows)
+        // ruststeam-html-helper on LoadURL for interactive sign-in flows)
         ("ISteamHTMLSurface", "Init") => f!(yes),
         ("ISteamHTMLSurface", "Shutdown") => f!(html_shutdown),
         ("ISteamHTMLSurface", "CreateBrowser") => f!(html_create_browser),
@@ -229,7 +229,7 @@ extern "C" fn empty_str() -> *const c_char {
 extern "C" fn logged_on(_t: This) -> bool {
     lock().session.as_ref().is_some_and(|s| !s.offline)
 }
-/// A Aurora session exists (online or offline).
+/// A RustSteam session exists (online or offline).
 extern "C" fn has_session(_t: This) -> bool {
     lock().session.is_some()
 }
@@ -430,12 +430,12 @@ fn html_helpers() -> &'static std::sync::Mutex<std::collections::HashMap<u32, Ht
 }
 
 fn find_html_helper() -> PathBuf {
-    if let Some(p) = std::env::var_os("AURORA_HTML_HELPER").filter(|s| !s.is_empty()).map(PathBuf::from) {
+    if let Some(p) = std::env::var_os("RUSTSTEAM_HTML_HELPER").filter(|s| !s.is_empty()).map(PathBuf::from) {
         if p.is_file() {
             return p;
         }
     }
-    let bin = if cfg!(windows) { "aurora-html-helper.exe" } else { "aurora-html-helper" };
+    let bin = if cfg!(windows) { "ruststeam-html-helper.exe" } else { "ruststeam-html-helper" };
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             let candidate = dir.join(bin);
@@ -802,7 +802,7 @@ extern "C" fn fr_has_friend(_t: This, id: u64, flags: i32) -> bool {
 extern "C" fn fr_overlay_web(_t: This, url: *const c_char, _mode: i32) {
     overlay("url".into(), unsafe { text(url) });
 }
-/// Ask Aurora to open its overlay on a dialog (without blocking the game).
+/// Ask RustSteam to open its overlay on a dialog (without blocking the game).
 fn overlay(dialog: String, target: String) {
     crate::log!("overlay: {dialog}");
     std::thread::spawn(move || {
@@ -1268,7 +1268,7 @@ extern "C" fn st_global_stats(_t: This, _days: i32) -> u64 {
 // ---------------------------------------------------- ISteamRemoteStorage
 
 /// `<Steam>/userdata/<account>/<app>/remote`: where Steam keeps a game's
-/// cloud files; Aurora syncs this folder before and after playing.
+/// cloud files; RustSteam syncs this folder before and after playing.
 fn remote_dir() -> Option<PathBuf> {
     user_dir().map(|d| d.join("remote"))
 }

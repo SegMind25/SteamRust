@@ -264,7 +264,7 @@ impl RestoreDialog {
             ui.label(w::text(icons::RESTORE, 26.0, t.accent));
             ui.label(w::text_bold(t!("Restore game backup"), 19.0, t.text));
             ui.add_space(4.0);
-            ui.add(egui::Label::new(w::text(t!("Choose an Aurora backup folder or a Steam backup folder containing appmanifest and game files."), 13.0, t.text_dim)).wrap());
+            ui.add(egui::Label::new(w::text(t!("Choose an RustSteam backup folder or a Steam backup folder containing appmanifest and game files."), 13.0, t.text_dim)).wrap());
             ui.add_space(10.0);
 
             ui.label(w::text_medium(t!("Backup folder"), 12.5, t.text_dim));
@@ -290,8 +290,8 @@ impl RestoreDialog {
                             ui.set_width(ui.available_width());
                             ui.horizontal(|ui| {
                                 ui.label(w::text_semibold(&info.name, 14.5, t.text));
-                                if info.is_aurora {
-                                    w::pill(ui, t!("Aurora verified"), t.play, t.play.gamma_multiply(0.15));
+                                if info.is_ruststeam {
+                                    w::pill(ui, t!("RustSteam verified"), t.play, t.play.gamma_multiply(0.15));
                                 } else {
                                     w::pill(ui, t!("Steam backup"), t.accent, t.accent.gamma_multiply(0.15));
                                 }

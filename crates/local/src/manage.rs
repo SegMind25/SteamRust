@@ -325,7 +325,7 @@ pub fn uninstall_with(game: &InstalledGame, progress: &Progress) -> Result<(), S
     Ok(())
 }
 
-/// Metadata written to `aurora-backup.json` inside an Aurora game backup folder.
+/// Metadata written to `ruststeam-backup.json` inside an RustSteam game backup folder.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct BackupManifest {
     pub version: u32,
@@ -364,7 +364,7 @@ fn is_false(b: &bool) -> bool {
     !*b
 }
 
-/// Summary returned by [`inspect_backup`] without copying or walking all game files for Aurora backups.
+/// Summary returned by [`inspect_backup`] without copying or walking all game files for RustSteam backups.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BackupInfo {
     pub app_id: AppId,
@@ -372,7 +372,7 @@ pub struct BackupInfo {
     pub install_dir: String,
     pub build_id: u64,
     pub total_bytes: u64,
-    pub is_aurora: bool,
+    pub is_ruststeam: bool,
     pub file_count: usize,
 }
 
@@ -405,7 +405,7 @@ pub struct RestoreReport {
     pub install_dir: PathBuf,
     pub bytes_restored: u64,
     pub files_restored: usize,
-    pub verified_aurora: bool,
+    pub verified_ruststeam: bool,
 }
 
 /// Free disk space in bytes on the volume containing `path` (walking up missing components).
@@ -1070,10 +1070,10 @@ impl StagedInstall {
     fn new(targets: &DstTargets, prefix: &str, app_id: AppId, has_ws_content: bool, has_ws_acf: bool) -> Self {
         let tag = next_temp_tag();
         Self {
-            stage_game: targets.dst_common.join(format!(".aurora-{prefix}-{app_id}-{tag}")),
-            stage_ws: targets.dst_ws_content_parent.as_ref().filter(|_| has_ws_content).map(|p| p.join(format!(".aurora-{prefix}-ws-{app_id}-{tag}"))),
-            stage_ws_acf: targets.dst_ws_root.as_ref().filter(|_| has_ws_acf).map(|p| p.join(format!(".aurora-{prefix}-wsacf-{app_id}-{tag}.tmp"))),
-            stage_manifest: targets.dst_steamapps.join(format!(".aurora-{prefix}-acf-{app_id}-{tag}.tmp")),
+            stage_game: targets.dst_common.join(format!(".ruststeam-{prefix}-{app_id}-{tag}")),
+            stage_ws: targets.dst_ws_content_parent.as_ref().filter(|_| has_ws_content).map(|p| p.join(format!(".ruststeam-{prefix}-ws-{app_id}-{tag}"))),
+            stage_ws_acf: targets.dst_ws_root.as_ref().filter(|_| has_ws_acf).map(|p| p.join(format!(".ruststeam-{prefix}-wsacf-{app_id}-{tag}.tmp"))),
+            stage_manifest: targets.dst_steamapps.join(format!(".ruststeam-{prefix}-acf-{app_id}-{tag}.tmp")),
         }
     }
 
@@ -1180,7 +1180,7 @@ fn move_game_impl(game: &InstalledGame, dst_library: &Path, progress: &Progress,
                         return Err(format!("could not move workshop content: {e}"));
                     }
                     if let (Some((src_ws_acf, ws_bytes)), Some(dst_acf_p)) = (&src.ws_acf, &targets.dst_ws_acf) {
-                        let tmp = targets.dst_ws_root.as_ref().unwrap().join(format!(".aurora-move-wsacf-{}.tmp", next_temp_tag()));
+                        let tmp = targets.dst_ws_root.as_ref().unwrap().join(format!(".ruststeam-move-wsacf-{}.tmp", next_temp_tag()));
                         if let Err(e) = write_bytes_new_verified(&tmp, ws_bytes).and_then(|_| fs::rename(&tmp, dst_acf_p).map_err(|e| e.to_string())) {
                             let _ = fs::remove_file(&tmp);
                             if let (Some((src_ws_dir, _)), Some(dst_ws_dir)) = (&src.ws_content, &targets.dst_ws_content) {
@@ -1191,7 +1191,7 @@ fn move_game_impl(game: &InstalledGame, dst_library: &Path, progress: &Progress,
                         }
                         let _ = fs::remove_file(src_ws_acf);
                     }
-                    let tmp_acf = targets.dst_steamapps.join(format!(".aurora-move-acf-{}.tmp", next_temp_tag()));
+                    let tmp_acf = targets.dst_steamapps.join(format!(".ruststeam-move-acf-{}.tmp", next_temp_tag()));
                     if let Err(e) = write_bytes_new_verified(&tmp_acf, &src.manifest_bytes).and_then(|_| fs::rename(&tmp_acf, &targets.dst_manifest).map_err(|e| e.to_string())) {
                         let _ = fs::remove_file(&tmp_acf);
                         if let Some(dst_acf_p) = &targets.dst_ws_acf {
@@ -1291,7 +1291,7 @@ fn move_game_impl(game: &InstalledGame, dst_library: &Path, progress: &Progress,
     })
 }
 
-/// Back up an installed game (`appmanifest_<id>.acf`, `common/<installdir>`, and `aurora-backup.json`)
+/// Back up an installed game (`appmanifest_<id>.acf`, `common/<installdir>`, and `ruststeam-backup.json`)
 /// into `backup_dir`.
 pub fn backup_game(game: &InstalledGame, backup_dir: &Path, progress: &Progress) -> Result<BackupReport, String> {
     let src = validate_game_source(game)?;
@@ -1321,17 +1321,17 @@ pub fn backup_game(game: &InstalledGame, backup_dir: &Path, progress: &Progress)
             let _ = fs::remove_dir(&self.0);
         }
     }
-    let lock = backup_dir.join(".aurora-backup.lock");
+    let lock = backup_dir.join(".ruststeam-backup.lock");
     fs::create_dir(&lock).map_err(|e| format!("could not reserve backup destination {}: {e}", lock.display()))?;
     let _reservation = Reservation(lock);
 
-    let final_meta = backup_dir.join("aurora-backup.json");
+    let final_meta = backup_dir.join("ruststeam-backup.json");
     let acf_name = format!("appmanifest_{}.acf", game.app_id);
     let final_acf = backup_dir.join(&acf_name);
     let final_common = backup_dir.join("common");
     let final_game_dir = final_common.join(&src.folder_name);
 
-    ensure_not_exists_or_symlink(&final_meta, "aurora-backup.json")?;
+    ensure_not_exists_or_symlink(&final_meta, "ruststeam-backup.json")?;
     ensure_not_exists_or_symlink(&final_acf, "backup appmanifest")?;
     if fs::symlink_metadata(&final_common).is_ok() {
         let _ = ensure_real_dir(&final_common, "backup common")?;
@@ -1355,7 +1355,7 @@ pub fn backup_game(game: &InstalledGame, backup_dir: &Path, progress: &Progress)
     progress.total_bytes.store(total_bytes.max(1), Ordering::Relaxed);
     progress.done_bytes.store(0, Ordering::Relaxed);
 
-    let stage_root = backup_dir.join(format!(".aurora-backup-{}-{}", game.app_id, next_temp_tag()));
+    let stage_root = backup_dir.join(format!(".ruststeam-backup-{}-{}", game.app_id, next_temp_tag()));
     fs::create_dir(&stage_root).map_err(|e| format!("could not create staging dir {}: {e}", stage_root.display()))?;
     let cleanup = || {
         let _ = remove_tree_safe(&stage_root);
@@ -1473,7 +1473,7 @@ pub fn backup_game(game: &InstalledGame, backup_dir: &Path, progress: &Progress)
         if json.len() as u64 > MAX_BACKUP_MANIFEST_BYTES {
             return Err(format!("backup manifest exceeds {} byte limit", MAX_BACKUP_MANIFEST_BYTES));
         }
-        write_bytes_new_verified(&stage_root.join("aurora-backup.json"), &json)?;
+        write_bytes_new_verified(&stage_root.join("ruststeam-backup.json"), &json)?;
 
         if progress.cancel.load(Ordering::Relaxed) {
             return Err("Operation cancelled.".into());
@@ -1503,7 +1503,7 @@ pub fn backup_game(game: &InstalledGame, backup_dir: &Path, progress: &Progress)
         artifacts.push((stage_root.join("workshop"), backup_dir.join("workshop"), true));
     }
     artifacts.push((stage_root.join(&acf_name), final_acf, false));
-    artifacts.push((stage_root.join("aurora-backup.json"), final_meta.clone(), false));
+    artifacts.push((stage_root.join("ruststeam-backup.json"), final_meta.clone(), false));
     let published = publish_backup(&artifacts);
     cleanup();
     published?;
@@ -1538,7 +1538,7 @@ fn publish_backup(artifacts: &[(PathBuf, PathBuf, bool)]) -> Result<(), String> 
 }
 
 enum BackupLayout {
-    Aurora {
+    RustSteam {
         manifest: BackupManifest,
         game_dir: PathBuf,
         acf_path: PathBuf,
@@ -1564,35 +1564,35 @@ fn dedup_rel_key(rel: &Path) -> String {
     rel.to_string_lossy().replace('\\', "/").to_lowercase()
 }
 
-fn read_and_validate_aurora_backup(backup_dir: &Path) -> Result<BackupLayout, String> {
-    let meta_path = backup_dir.join("aurora-backup.json");
-    let _ = ensure_real_file(&meta_path, "aurora-backup.json")?;
-    let file = fs::File::open(&meta_path).map_err(|e| format!("could not read aurora-backup.json: {e}"))?;
+fn read_and_validate_ruststeam_backup(backup_dir: &Path) -> Result<BackupLayout, String> {
+    let meta_path = backup_dir.join("ruststeam-backup.json");
+    let _ = ensure_real_file(&meta_path, "ruststeam-backup.json")?;
+    let file = fs::File::open(&meta_path).map_err(|e| format!("could not read ruststeam-backup.json: {e}"))?;
     let mut raw_bytes = Vec::new();
     file.take(MAX_BACKUP_MANIFEST_BYTES + 1)
         .read_to_end(&mut raw_bytes)
-        .map_err(|e| format!("could not read aurora-backup.json: {e}"))?;
+        .map_err(|e| format!("could not read ruststeam-backup.json: {e}"))?;
     if raw_bytes.len() as u64 > MAX_BACKUP_MANIFEST_BYTES {
-        return Err(format!("aurora-backup.json exceeds {} byte limit", MAX_BACKUP_MANIFEST_BYTES));
+        return Err(format!("ruststeam-backup.json exceeds {} byte limit", MAX_BACKUP_MANIFEST_BYTES));
     }
-    let raw = String::from_utf8(raw_bytes).map_err(|e| format!("invalid UTF-8 in aurora-backup.json: {e}"))?;
-    let manifest: BackupManifest = serde_json::from_str(&raw).map_err(|e| format!("invalid aurora-backup.json: {e}"))?;
+    let raw = String::from_utf8(raw_bytes).map_err(|e| format!("invalid UTF-8 in ruststeam-backup.json: {e}"))?;
+    let manifest: BackupManifest = serde_json::from_str(&raw).map_err(|e| format!("invalid ruststeam-backup.json: {e}"))?;
 
     if manifest.version != 1 {
         return Err(format!("unsupported backup manifest version {}", manifest.version));
     }
     if manifest.app_id == 0 {
-        return Err("invalid app_id in aurora-backup.json".into());
+        return Err("invalid app_id in ruststeam-backup.json".into());
     }
     if !crate::is_valid_folder_name(&manifest.install_dir) {
-        return Err(format!("unsafe install_dir {:?} in aurora-backup.json", manifest.install_dir));
+        return Err(format!("unsafe install_dir {:?} in ruststeam-backup.json", manifest.install_dir));
     }
     let expected_acf = format!("appmanifest_{}.acf", manifest.app_id);
     if manifest.appmanifest != expected_acf {
-        return Err(format!("unsafe appmanifest {:?} in aurora-backup.json", manifest.appmanifest));
+        return Err(format!("unsafe appmanifest {:?} in ruststeam-backup.json", manifest.appmanifest));
     }
     if !is_valid_sha256_hex(&manifest.appmanifest_sha256) {
-        return Err("invalid appmanifest_sha256 in aurora-backup.json".into());
+        return Err("invalid appmanifest_sha256 in ruststeam-backup.json".into());
     }
 
     let acf_path = backup_dir.join(&expected_acf);
@@ -1603,7 +1603,7 @@ fn read_and_validate_aurora_backup(backup_dir: &Path) -> Result<BackupLayout, St
         acf_installdir == manifest.install_dir
     };
     if !dir_matches {
-        return Err("appmanifest installdir does not match aurora-backup.json".into());
+        return Err("appmanifest installdir does not match ruststeam-backup.json".into());
     }
     let (_, actual_acf_sha) = sha256_file(&acf_path)?;
     if !actual_acf_sha.eq_ignore_ascii_case(&manifest.appmanifest_sha256) {
@@ -1627,10 +1627,10 @@ fn read_and_validate_aurora_backup(backup_dir: &Path) -> Result<BackupLayout, St
     for f in &manifest.files {
         let rel = validate_rel_path(&f.path)?;
         if !is_valid_sha256_hex(&f.sha256) {
-            return Err(format!("invalid sha256 for {:?} in aurora-backup.json", f.path));
+            return Err(format!("invalid sha256 for {:?} in ruststeam-backup.json", f.path));
         }
         if !seen.insert(dedup_rel_key(&rel)) {
-            return Err(format!("duplicate file entry {:?} in aurora-backup.json", f.path));
+            return Err(format!("duplicate file entry {:?} in ruststeam-backup.json", f.path));
         }
     }
 
@@ -1677,7 +1677,7 @@ fn read_and_validate_aurora_backup(backup_dir: &Path) -> Result<BackupLayout, St
         }
     }
 
-    Ok(BackupLayout::Aurora { manifest, game_dir, acf_path, ws_acf_path, ws_content_dir })
+    Ok(BackupLayout::RustSteam { manifest, game_dir, acf_path, ws_acf_path, ws_content_dir })
 }
 
 fn find_standard_backup(backup_dir: &Path) -> Result<BackupLayout, String> {
@@ -1766,9 +1766,9 @@ fn find_standard_backup(backup_dir: &Path) -> Result<BackupLayout, String> {
     match candidates.len() {
         0 => {
             if backup_dir.join("sku.sis").exists() {
-                Err("Valve compressed .sis backup archives aren't supported; choose an Aurora backup or a folder containing appmanifest_*.acf and game files.".into())
+                Err("Valve compressed .sis backup archives aren't supported; choose an RustSteam backup or a folder containing appmanifest_*.acf and game files.".into())
             } else {
-                Err("No valid game backup found in this folder (expected aurora-backup.json or appmanifest_*.acf with game files).".into())
+                Err("No valid game backup found in this folder (expected ruststeam-backup.json or appmanifest_*.acf with game files).".into())
             }
         }
         1 => Ok(candidates.into_iter().next().unwrap()),
@@ -1779,8 +1779,8 @@ fn find_standard_backup(backup_dir: &Path) -> Result<BackupLayout, String> {
 fn inspect_backup_layout(backup_dir: &Path) -> Result<BackupLayout, String> {
     ensure_safe_input_path(backup_dir, "backup folder")?;
     let _ = ensure_real_dir(backup_dir, "backup folder")?;
-    if fs::symlink_metadata(backup_dir.join("aurora-backup.json")).is_ok() {
-        read_and_validate_aurora_backup(backup_dir)
+    if fs::symlink_metadata(backup_dir.join("ruststeam-backup.json")).is_ok() {
+        read_and_validate_ruststeam_backup(backup_dir)
     } else {
         find_standard_backup(backup_dir)
     }
@@ -1789,13 +1789,13 @@ fn inspect_backup_layout(backup_dir: &Path) -> Result<BackupLayout, String> {
 /// Inspect a backup folder quickly for UI confirmation before restoring.
 pub fn inspect_backup(backup_dir: &Path) -> Result<BackupInfo, String> {
     match inspect_backup_layout(backup_dir)? {
-        BackupLayout::Aurora { manifest, .. } => Ok(BackupInfo {
+        BackupLayout::RustSteam { manifest, .. } => Ok(BackupInfo {
             app_id: manifest.app_id,
             name: manifest.name,
             install_dir: manifest.install_dir,
             build_id: manifest.build_id,
             total_bytes: manifest.total_bytes,
-            is_aurora: true,
+            is_ruststeam: true,
             file_count: manifest.files.len(),
         }),
         BackupLayout::Standard { app_id, name, install_dir, build_id, estimated_bytes, .. } => Ok(BackupInfo {
@@ -1804,13 +1804,13 @@ pub fn inspect_backup(backup_dir: &Path) -> Result<BackupInfo, String> {
             install_dir,
             build_id,
             total_bytes: estimated_bytes,
-            is_aurora: false,
+            is_ruststeam: false,
             file_count: 0,
         }),
     }
 }
 
-/// Restore a game backup (Aurora `aurora-backup.json` or standard Steam `.acf` + game files) into `dst_library`.
+/// Restore a game backup (RustSteam `ruststeam-backup.json` or standard Steam `.acf` + game files) into `dst_library`.
 pub fn restore_game(backup_dir: &Path, dst_library: &Path, progress: &Progress) -> Result<RestoreReport, String> {
     let layout = inspect_backup_layout(backup_dir)?;
     ensure_safe_input_path(dst_library, "destination library")?;
@@ -1818,7 +1818,7 @@ pub fn restore_game(backup_dir: &Path, dst_library: &Path, progress: &Progress) 
     let canon_dst_lib = ensure_real_dir(dst_library, "destination library")?;
 
     match layout {
-        BackupLayout::Aurora { manifest, game_dir, acf_path, ws_acf_path, ws_content_dir } => {
+        BackupLayout::RustSteam { manifest, game_dir, acf_path, ws_acf_path, ws_content_dir } => {
             // Reject any symlinks or unsafe entries inside the backup tree before copying.
             let _ = walk_dir_no_symlinks(&game_dir)?;
             if let Some(ws_dir) = &ws_content_dir {
@@ -1941,7 +1941,7 @@ pub fn restore_game(backup_dir: &Path, dst_library: &Path, progress: &Progress) 
                 install_dir: targets.dst_dir,
                 bytes_restored: total_bytes,
                 files_restored: manifest.files.len() + manifest.workshop_files.len(),
-                verified_aurora: true,
+                verified_ruststeam: true,
             })
         }
         BackupLayout::Standard { app_id, name, install_dir, acf_bytes, game_dir, ws_acf, ws_content_dir, .. } => {
@@ -2015,7 +2015,7 @@ pub fn restore_game(backup_dir: &Path, dst_library: &Path, progress: &Progress) 
                 install_dir: targets.dst_dir,
                 bytes_restored: total_bytes,
                 files_restored,
-                verified_aurora: false,
+                verified_ruststeam: false,
             })
         }
     }
@@ -2124,7 +2124,7 @@ mod tests {
     }
 
     fn temp_root(tag: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("aurora-manage-{tag}-{}-{}", std::process::id(), next_temp_tag()));
+        let p = std::env::temp_dir().join(format!("ruststeam-manage-{tag}-{}-{}", std::process::id(), next_temp_tag()));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         p
@@ -2136,7 +2136,7 @@ mod tests {
         let dir = common.join(folder);
         fs::create_dir_all(dir.join("bin")).unwrap();
         fs::create_dir_all(dir.join("empty_sub")).unwrap();
-        fs::write(dir.join("readme.txt"), b"hello aurora").unwrap();
+        fs::write(dir.join("readme.txt"), b"hello ruststeam").unwrap();
         fs::write(dir.join("bin").join("run.sh"), b"#!/bin/sh\necho ok\n").unwrap();
         #[cfg(unix)]
         {
@@ -2197,7 +2197,7 @@ mod tests {
         assert!(!lib1.join("steamapps/workshop/appworkshop_620.acf").exists());
         assert!(!lib1.join("steamapps/workshop/content/620").exists());
 
-        assert_eq!(fs::read(lib2.join("steamapps/common/Portal 2/readme.txt")).unwrap(), b"hello aurora");
+        assert_eq!(fs::read(lib2.join("steamapps/common/Portal 2/readme.txt")).unwrap(), b"hello ruststeam");
         assert!(lib2.join("steamapps/common/Portal 2/empty_sub").is_dir());
         assert_eq!(fs::read(lib2.join("steamapps/workshop/content/620/9001/mod.pak")).unwrap(), b"workshop-payload");
         assert!(lib2.join("steamapps/workshop/appworkshop_620.acf").is_file());
@@ -2271,9 +2271,9 @@ mod tests {
         let lib = root.join("lib");
         let game = make_test_game(&lib, 730, "CS2", "CS2", false);
         let dest = root.join("dest");
-        fs::create_dir_all(dest.join(".aurora-backup.lock")).unwrap();
+        fs::create_dir_all(dest.join(".ruststeam-backup.lock")).unwrap();
         assert!(backup_game(&game, &dest, &Progress::default()).unwrap_err().contains("reserve"));
-        assert!(dest.join(".aurora-backup.lock").is_dir());
+        assert!(dest.join(".ruststeam-backup.lock").is_dir());
         fs::write(root.join("source"), b"new").unwrap();
         fs::write(dest.join("other"), b"previous").unwrap();
         let artifacts = [
@@ -2337,7 +2337,7 @@ mod tests {
     }
 
     #[test]
-    fn backup_and_restore_aurora_round_trip_and_integrity_checks() {
+    fn backup_and_restore_ruststeam_round_trip_and_integrity_checks() {
         let root = temp_root("backup-rt");
         let lib1 = root.join("lib1");
         let lib2 = root.join("lib2");
@@ -2351,12 +2351,12 @@ mod tests {
         let brep = backup_game(&game, &bkp, &p_bkp).unwrap();
         assert_eq!(brep.files_copied, 3);
         assert!((p_bkp.fraction() - 1.0).abs() < 0.001);
-        assert!(bkp.join("aurora-backup.json").is_file());
+        assert!(bkp.join("ruststeam-backup.json").is_file());
         assert!(bkp.join("appmanifest_1145360.acf").is_file());
         assert!(bkp.join("common/Hades/readme.txt").is_file());
 
         let info = inspect_backup(&bkp).unwrap();
-        assert!(info.is_aurora);
+        assert!(info.is_ruststeam);
         assert_eq!(info.app_id, 1145360);
         assert_eq!(info.name, "Hades");
         assert_eq!(info.install_dir, "Hades");
@@ -2374,7 +2374,7 @@ mod tests {
         assert!(!lib2.join("steamapps/common/Hades").exists());
         assert!(!lib2.join("steamapps/appmanifest_1145360.acf").exists());
 
-        // Corrupt appmanifest_1145360.acf without updating aurora-backup.json: MUST fail.
+        // Corrupt appmanifest_1145360.acf without updating ruststeam-backup.json: MUST fail.
         let bad_acf_bkp = root.join("bad_acf_bkp");
         backup_game(&game, &bad_acf_bkp, &Progress::default()).unwrap();
         let mut acf_text = fs::read_to_string(bad_acf_bkp.join("appmanifest_1145360.acf")).unwrap();
@@ -2389,12 +2389,12 @@ mod tests {
 
         let p_res = Progress::default();
         let rrep = restore_game(&bkp, &lib2, &p_res).unwrap();
-        assert!(rrep.verified_aurora);
+        assert!(rrep.verified_ruststeam);
         assert_eq!(rrep.app_id, 1145360);
         assert_eq!(rrep.files_restored, 3);
         assert!((p_res.fraction() - 1.0).abs() < 0.001);
 
-        assert_eq!(fs::read(lib2.join("steamapps/common/Hades/readme.txt")).unwrap(), b"hello aurora");
+        assert_eq!(fs::read(lib2.join("steamapps/common/Hades/readme.txt")).unwrap(), b"hello ruststeam");
         assert!(lib2.join("steamapps/common/Hades/empty_sub").is_dir());
         assert_eq!(fs::read(lib2.join("steamapps/workshop/content/1145360/9001/mod.pak")).unwrap(), b"workshop-payload");
         #[cfg(unix)]
@@ -2426,10 +2426,10 @@ mod tests {
         let lib_a = root.join("lib_a");
         fs::create_dir_all(&lib_a).unwrap();
         let info_a = inspect_backup(&bkp_a).unwrap();
-        assert!(!info_a.is_aurora);
+        assert!(!info_a.is_ruststeam);
         assert_eq!(info_a.app_id, 101);
         let rep_a = restore_game(&bkp_a, &lib_a, &Progress::default()).unwrap();
-        assert!(!rep_a.verified_aurora);
+        assert!(!rep_a.verified_ruststeam);
         assert_eq!(fs::read(lib_a.join("steamapps/common/GameA/data.bin")).unwrap(), b"payload-a");
         assert_eq!(crate::scan_library(&lib_a).len(), 1);
 
@@ -2463,12 +2463,12 @@ mod tests {
         assert_eq!(fs::read(lib_c.join("steamapps/common/GameC/data.bin")).unwrap(), b"payload-c");
         assert_eq!(crate::scan_library(&lib_c)[0].app_id, 103);
 
-        // Tampered aurora-backup.json traversal rejected.
+        // Tampered ruststeam-backup.json traversal rejected.
         let bkp_bad_json = root.join("bad_json");
         fs::create_dir_all(bkp_bad_json.join("common/Evil")).unwrap();
         fs::write(bkp_bad_json.join("appmanifest_104.acf"), "\"AppState\" { \"appid\" \"104\" \"installdir\" \"Evil\" }").unwrap();
         fs::write(
-            bkp_bad_json.join("aurora-backup.json"),
+            bkp_bad_json.join("ruststeam-backup.json"),
             r#"{"version":1,"app_id":104,"name":"Evil","install_dir":"../Evil","build_id":1,"created_at":1,"total_bytes":0,"appmanifest":"appmanifest_104.acf","appmanifest_sha256":"0000000000000000000000000000000000000000000000000000000000000000","files":[]}"#,
         )
         .unwrap();

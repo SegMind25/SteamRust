@@ -113,7 +113,7 @@ impl Profile {
 
 impl Extension for Profile {
     fn manifest(&self) -> Manifest {
-        Manifest { id: "profile", name: "Profile", author: "Aurora", description: "Profiles", core: true, ..Manifest::DEFAULT }
+        Manifest { id: "profile", name: "Profile", author: "RustSteam", description: "Profiles", core: true, ..Manifest::DEFAULT }
     }
 
     fn pages(&self) -> Vec<PageSpec> {
@@ -243,7 +243,7 @@ impl Extension for Profile {
         let display_name = if mine && !ctx.state.persona_name.is_empty() { ctx.state.persona_name.clone() } else { persona.name.clone() };
 
         // The profile's own Steam theme or game profile colors its panels,
-        // like on Steam. Profiles without one keep Aurora's look.
+        // like on Steam. Profiles without one keep RustSteam's look.
         let steam_theme = match ctx.state.profile_pages.get(&id).and_then(|r| r.as_ref().ok()) {
             Some(p) if p.theme == "GameProfile" => themes::from_vars(&p.theme_vars),
             Some(p) if !p.theme.is_empty() => themes::get(&p.theme),
@@ -255,7 +255,7 @@ impl Extension for Profile {
         let full = ui.max_rect();
         let bg_url = info.as_ref().and_then(|i| i.background.clone());
         // Steam's page is black around and below a profile background,
-        // whatever Aurora theme is in use.
+        // whatever RustSteam theme is in use.
         if bg_url.is_some() && self.section == Section::Profile {
             ui.painter().rect_filled(full, CornerRadius::ZERO, Color32::BLACK);
         }
@@ -919,13 +919,13 @@ const SUMMARY_CLIPPED: f32 = 57.0;
 /// The profile summary, cut to Steam's height. When it runs longer,
 /// "View more info" opens the whole of it in an "Info" dialog, like Steam.
 fn summary(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, id: SteamId, text: &str) {
-    let open_id = egui::Id::unique(("aurora-profile-summary-open", id));
+    let open_id = egui::Id::unique(("ruststeam-profile-summary-open", id));
     let top = ui.cursor().min;
     let width = ui.available_width();
     // Steam's 76 px / 57 px on its fixed 18 px lines are 4 and 3 lines. Our
     // rows vary with the font and inline pictures, so lines are counted:
     // the text's own lines, or (when it wraps) last frame's height in rows.
-    let height_id = egui::Id::unique(("aurora-profile-summary-height", id));
+    let height_id = egui::Id::unique(("ruststeam-profile-summary-height", id));
     let measured = ui.ctx().data(|d| d.get_temp::<f32>(height_id)).unwrap_or(0.0);
     let lines = ui::steam_text::line_count(&ui::steam_text::parse(text, ui::steam_text::Mode::Markup)).max(1);
     let row = ui.text_style_height(&egui::TextStyle::Body).max(SUMMARY_TEXT * 1.35) + 2.0;
@@ -953,7 +953,7 @@ fn summary(ui: &mut Ui, t: &Theme, ctx: &mut Ctx, id: SteamId, text: &str) {
     }
     let mut close = ui.input(|i| i.key_pressed(egui::Key::Escape));
     let mut follow = None;
-    let modal = w::modal(ui.ctx(), egui::Id::unique(("aurora-profile-summary-modal", id))).show(ui.ctx(), |ui| {
+    let modal = w::modal(ui.ctx(), egui::Id::unique(("ruststeam-profile-summary-modal", id))).show(ui.ctx(), |ui| {
         ui.set_width(620.0);
         ui.horizontal(|ui| {
             ui.label(w::text_bold(t!("Info"), 20.0, t.text));
@@ -989,7 +989,7 @@ enum ProfileStyle {
 }
 
 fn profile_style_id() -> egui::Id {
-    egui::Id::unique("aurora-profile-style")
+    egui::Id::unique("ruststeam-profile-style")
 }
 
 fn profile_style(ui: &Ui) -> ProfileStyle {

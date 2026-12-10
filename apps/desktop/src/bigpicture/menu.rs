@@ -347,7 +347,7 @@ fn power_rows(rows: &mut DrawerRows<'_>, windowed: bool) -> Option<MenuAction> {
         ("leave", icons::DESKTOP, t!("Exit Big Picture"), false, MenuAction::Leave),
         ("fullscreen", icons::MONITOR, t!("Fullscreen"), false, MenuAction::Fullscreen),
         ("signout", icons::SIGN_OUT, t!("Sign out of account"), true, MenuAction::View(View::ConfirmSignOut)),
-        ("quit", icons::POWER, t!("Quit Aurora"), true, MenuAction::Quit),
+        ("quit", icons::POWER, t!("Quit RustSteam"), true, MenuAction::Quit),
         ("back", icons::BACK, t!("Back"), false, MenuAction::View(View::Main)),
     ] {
         let value = if key == "fullscreen" { fullscreen } else { "" };
@@ -375,7 +375,7 @@ fn confirm_rows(rows: &mut DrawerRows<'_>, f: &Frame<'_>, view: View) -> Option<
                 .map(|id| game_name(&f.app.state, id))
                 .unwrap_or_default();
             rows.note(&t!(
-                "{game} is still downloading. If you exit, it continues the next time you open Aurora.",
+                "{game} is still downloading. If you exit, it continues the next time you open RustSteam.",
                 game = game
             ));
         }

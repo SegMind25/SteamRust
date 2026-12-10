@@ -389,7 +389,7 @@ mod tests {
         assert_eq!(parse_web_digest(r#"{"response":{"modified":1,"digest":"deadbeef"}}"#).as_deref(), Some("deadbeef"));
         assert_eq!(parse_web_digest(r#"{"response":{"digest":"../bad"}}"#), None);
 
-        let dir = std::env::temp_dir().join(format!("aurora-test-itemdefs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-test-itemdefs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let body = r#"[{"itemdefid":42,"name":"Sword"}]"#;
         save_cached_defs(&dir, 480, "deadbeef", body);

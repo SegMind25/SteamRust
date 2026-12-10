@@ -18,7 +18,7 @@ pub enum LayoutError {
     MissingMappings,
     #[error("controller layout exceeds its size or binding limits")]
     Limit,
-    #[error("invalid Aurora controller binding")]
+    #[error("invalid RustSteam controller binding")]
     InvalidBinding,
 }
 
@@ -136,7 +136,7 @@ impl LayoutDocument {
         else {
             unreachable!()
         };
-        if let Some((_, Value::Obj(bindings))) = mappings.0.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("aurora_bindings")) {
+        if let Some((_, Value::Obj(bindings))) = mappings.0.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("ruststeam_bindings")) {
             bindings.0.retain(|(key, _)| !key.eq_ignore_ascii_case(input.name()));
         }
     }
@@ -238,7 +238,7 @@ impl LayoutDocument {
     }
 
     pub fn overrides(&self) -> impl Iterator<Item = (Control, Output)> + '_ {
-        self.mappings().obj("aurora_bindings").into_iter().flat_map(Obj::iter).filter_map(|(name, value)| {
+        self.mappings().obj("ruststeam_bindings").into_iter().flat_map(Obj::iter).filter_map(|(name, value)| {
             Some((Control::named(name)?, Output::parse(value.as_str()?)?))
         })
     }
@@ -247,18 +247,18 @@ impl LayoutDocument {
         let (_, Value::Obj(mappings)) = self.0.0.iter_mut().find(|(k, v)| k.eq_ignore_ascii_case("controller_mappings") && v.as_obj().is_some()).unwrap() else {
             unreachable!()
         };
-        if mappings.obj("aurora_bindings").is_none() {
-            mappings.0.retain(|(key, _)| !key.eq_ignore_ascii_case("aurora_bindings"));
-            mappings.0.push(("aurora_bindings".into(), Value::Obj(Obj::default())));
+        if mappings.obj("ruststeam_bindings").is_none() {
+            mappings.0.retain(|(key, _)| !key.eq_ignore_ascii_case("ruststeam_bindings"));
+            mappings.0.push(("ruststeam_bindings".into(), Value::Obj(Obj::default())));
         }
-        let (_, Value::Obj(bindings)) = mappings.0.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("aurora_bindings")).unwrap() else {
+        let (_, Value::Obj(bindings)) = mappings.0.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("ruststeam_bindings")).unwrap() else {
             unreachable!()
         };
         bindings.0.retain(|(key, _)| !key.eq_ignore_ascii_case(input.name()));
         bindings.0.push((input.name().into(), Value::Str(output.encode())));
     }
 
-    /// Compile Steam's simple legacy groups from the default preset. Aurora
+    /// Compile Steam's simple legacy groups from the default preset. RustSteam
     /// overrides apply last. Native Steam Input presets use their own actions.
     pub fn legacy_map(&self) -> LegacyMap {
         let mut map = LegacyMap::default();

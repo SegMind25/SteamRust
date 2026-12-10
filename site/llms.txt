@@ -1,8 +1,8 @@
-# Aurora Steam Client
+# RustSteam Steam Client
 
-> Aurora Steam Client is an unofficial, free, open-source (MIT) Steam desktop client for Linux and Windows written in Rust with egui. It replaces the official Chromium-based Steam interface (`steamwebhelper`) with a single native process using ~166 MB idle RAM instead of ~1,408 MB on Linux. It started as a Linux-first fork of SteamInRust and supports Wayland, X11, Proton, Steam DRM, and Windows 10/11.
+> RustSteam Steam Client is an unofficial, free, open-source (MIT) Steam desktop client for Linux and Windows written in Rust with egui. It replaces the official Chromium-based Steam interface (`steamwebhelper`) with a single native process using ~166 MB idle RAM instead of ~1,408 MB on Linux. It started as a Linux-first fork of SteamInRust and supports Wayland, X11, Proton, Steam DRM, and Windows 10/11.
 
-Aurora signs in directly to the user's own Steam account (password, Steam Guard, or QR code) and communicates with Steam's servers directly. It is not affiliated with or endorsed by Valve, and it is unrelated to Aurora Linux (Universal Blue), Cheat Happens Aurora, or Daturaxoxo/Aurora.
+RustSteam signs in directly to the user's own Steam account (password, Steam Guard, or QR code) and communicates with Steam's servers directly. It is not affiliated with or endorsed by Valve, and it is unrelated to RustSteam Linux (Universal Blue), Cheat Happens RustSteam, or Daturaxoxo/RustSteam.
 
 ## Key facts
 
@@ -20,13 +20,13 @@ Aurora signs in directly to the user's own Steam account (password, Steam Guard,
 
 ## Documentation & pages
 
-- [Home](https://auroraclient.eu/)
-- [Linux, Wayland & Proton Guide](https://auroraclient.eu/linux/)
-- [Aurora vs Steam Benchmarks](https://auroraclient.eu/benchmarks/)
-- [Download & Install Guide](https://auroraclient.eu/install/)
-- [FAQ: Safety, Anti-Cheat & Aurora vs SteamInRust](https://auroraclient.eu/faq/)
-- [GitHub Repository](https://github.com/mollie2999/Aurora)
-- [Latest Release](https://github.com/mollie2999/Aurora/releases/latest)
-- [Changelog](https://github.com/mollie2999/Aurora/blob/main/CHANGELOG.md)
-- [Linux Benchmark Methodology & Script](https://github.com/mollie2999/Aurora/blob/main/docs/benchmarks-linux.md)
+- [Home](https://segmind25.github.io/SteamRust/)
+- [Linux, Wayland & Proton Guide](https://segmind25.github.io/SteamRust/linux/)
+- [RustSteam vs Steam Benchmarks](https://segmind25.github.io/SteamRust/benchmarks/)
+- [Download & Install Guide](https://segmind25.github.io/SteamRust/install/)
+- [FAQ: Safety, Anti-Cheat & RustSteam vs SteamInRust](https://segmind25.github.io/SteamRust/faq/)
+- [GitHub Repository](https://github.com/SegMind25/SteamRust)
+- [Latest Release](https://github.com/SegMind25/SteamRust/releases/latest)
+- [Changelog](https://github.com/SegMind25/SteamRust/blob/main/CHANGELOG.md)
+- [Linux Benchmark Methodology & Script](https://github.com/SegMind25/SteamRust/blob/main/docs/benchmarks-linux.md)
 - [Upstream project (SteamInRust)](https://github.com/madonchik123/SteamInRust)

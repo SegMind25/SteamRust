@@ -1,7 +1,7 @@
 //! Taskbar/dock download progress (`ITaskbarList3` on Windows,
 //! `com.canonical.Unity.LauncherEntry` over D-Bus on Linux).
 //!
-//! Shows active/paused download progress directly on Aurora's taskbar/dock
+//! Shows active/paused download progress directly on RustSteam's taskbar/dock
 //! icon and clears it as soon as downloads finish or go idle. Other
 //! platforms compile a zero-cost no-op stub while sharing the pure state
 //! mapping logic so it stays unit-tested everywhere.
@@ -140,9 +140,9 @@ mod imp {
 }
 
 #[cfg(any(target_os = "linux", test))]
-const LAUNCHER_ENTRY_URI: &str = "application://aurora.desktop";
+const LAUNCHER_ENTRY_URI: &str = "application://ruststeam.desktop";
 #[cfg(any(target_os = "linux", test))]
-const LAUNCHER_ENTRY_PATH: &str = "/com/canonical/unity/launcherentry/aurora";
+const LAUNCHER_ENTRY_PATH: &str = "/com/canonical/unity/launcherentry/ruststeam";
 #[cfg(any(target_os = "linux", test))]
 const LAUNCHER_ENTRY_IFACE: &str = "com.canonical.Unity.LauncherEntry";
 #[cfg(any(target_os = "linux", test))]
@@ -220,7 +220,7 @@ mod imp {
             let (tx, rx) = watch::channel(TaskbarState::None);
             let (shutdown, shutdown_rx) = oneshot::channel();
             let worker = std::thread::Builder::new()
-                .name("aurora-taskbar".into())
+                .name("ruststeam-taskbar".into())
                 .spawn(move || run_worker(rx, shutdown_rx, address))
                 .map_err(|e| tracing::debug!("Linux taskbar progress thread failed: {e}"))
                 .ok();
@@ -411,12 +411,12 @@ mod tests {
         .unwrap();
 
         let header = msg.header();
-        assert_eq!(header.path().unwrap().as_str(), "/com/canonical/unity/launcherentry/aurora");
+        assert_eq!(header.path().unwrap().as_str(), "/com/canonical/unity/launcherentry/ruststeam");
         assert_eq!(header.interface().unwrap().as_str(), "com.canonical.Unity.LauncherEntry");
         assert_eq!(header.member().unwrap().as_str(), "Update");
 
         let (uri, props): (String, HashMap<String, zbus::zvariant::OwnedValue>) = msg.body().deserialize().unwrap();
-        assert_eq!(uri, "application://aurora.desktop");
+        assert_eq!(uri, "application://ruststeam.desktop");
         assert_eq!(f64::try_from(props["progress"].clone()).unwrap(), 0.4);
         assert!(bool::try_from(props["progress-visible"].clone()).unwrap());
     }
@@ -424,7 +424,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn linux_taskbar_noops_gracefully_without_dbus() {
-        let mut bar = imp::Taskbar::start_with_address(Some("unix:path=/nonexistent/aurora-no-dbus.sock".into()));
+        let mut bar = imp::Taskbar::start_with_address(Some("unix:path=/nonexistent/ruststeam-no-dbus.sock".into()));
         let mut downloads = HashMap::new();
         downloads.insert(440, status(440, DownloadPhase::Downloading, 300, 1000, false));
         bar.update(&downloads);

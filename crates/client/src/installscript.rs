@@ -615,7 +615,7 @@ mod tests {
 
     #[test]
     fn expands_and_maps_install_dir() {
-        let dir = std::env::temp_dir().join(format!("aurora-inst-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ruststeam-inst-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let eac = dir.join("EasyAntiCheat").join("EasyAntiCheat_EOS_Setup.exe");
         std::fs::create_dir_all(eac.parent().unwrap()).unwrap();

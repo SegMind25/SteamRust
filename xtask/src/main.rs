@@ -89,7 +89,7 @@ fn steamclient32(release: bool) -> Result<PathBuf> {
 fn package() -> Result {
     let root = root();
     let version = version(&root)?;
-    println!("Packaging Aurora {version}");
+    println!("Packaging RustSteam {version}");
 
     let pkg = root.join("target").join("package");
     let stage = pkg.join("stage");
@@ -99,15 +99,15 @@ fn package() -> Result {
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
 
-    cargo(&root, &["build", "--release", "-p", "aurora", "-p", "steamclient", "-p", "steamhost", "-p", "html_helper"], &[], None)?;
+    cargo(&root, &["build", "--release", "-p", "ruststeam", "-p", "steamclient", "-p", "steamhost", "-p", "html_helper"], &[], None)?;
     let release = root.join("target").join("release");
-    copy(&release.join("aurora.exe"), &stage.join("aurora.exe"))?;
+    copy(&release.join("ruststeam.exe"), &stage.join("ruststeam.exe"))?;
     copy(&release.join("steamclient.dll"), &stage.join("steamclient.dll"))?;
     // The headless Steam host for Steam-DRM games (loads the user's own
     // steamclient64.dll; nothing of Valve's is bundled).
     copy(&release.join("steamhost.exe"), &stage.join("steamhost.exe"))?;
     // On-demand WebView2 helper for games that call ISteamHTMLSurface::LoadURL.
-    copy(&release.join("aurora-html-helper.exe"), &stage.join("aurora-html-helper.exe"))?;
+    copy(&release.join("ruststeam-html-helper.exe"), &stage.join("ruststeam-html-helper.exe"))?;
     // SDL3 reads PlayStation, Switch and other non-Xbox controllers for games
     // (crates/client/src/pads.rs). Prefer SIR_SDL3 if set, otherwise use the
     // vendored official build and include its zlib license notice.
@@ -144,8 +144,8 @@ fn package() -> Result {
     zip_dir(&stage, &payload)?;
 
     cargo(&root, &["build", "--release", "-p", "installer"], &[("SIR_PAYLOAD", payload.as_os_str())], None)?;
-    copy(&release.join("Aurora-Setup.exe"), &dist.join(format!("Aurora-Setup-{version}.exe")))?;
-    copy(&payload, &dist.join(format!("Aurora-{version}-portable.zip")))?;
+    copy(&release.join("RustSteam-Setup.exe"), &dist.join(format!("RustSteam-Setup-{version}.exe")))?;
+    copy(&payload, &dist.join(format!("RustSteam-{version}-portable.zip")))?;
 
     // LF line endings and no BOM, like sha256sum writes.
     let mut files: Vec<_> = fs::read_dir(&dist).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();

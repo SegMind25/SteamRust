@@ -978,7 +978,7 @@ fn draw_connection_error(bp: &mut BigPicture, ui: &mut Ui, f: &mut Frame) -> Opt
     y += 62.0 * s;
     paint::line(&p, pos2(f.view.center().x, y), Align2::CENTER_TOP, t!("Connection error"), w::font_bold(34.0 * s), f.t.text, col_w);
     y += 44.0 * s;
-    paint::line(&p, pos2(f.view.center().x, y), Align2::CENTER_TOP, t!("Aurora can't reach the Steam servers right now."), w::font(20.0 * s), f.t.text_dim, col_w);
+    paint::line(&p, pos2(f.view.center().x, y), Align2::CENTER_TOP, t!("RustSteam can't reach the Steam servers right now."), w::font(20.0 * s), f.t.text_dim, col_w);
     y += 28.0 * s;
     paint::line(&p, pos2(f.view.center().x, y), Align2::CENTER_TOP, &i18n::tr_dyn(&err.message), w::font(16.0 * s), f.t.text_faint, col_w);
     y += 34.0 * s;

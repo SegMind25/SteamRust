@@ -6,11 +6,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-pub const APP_EXE: &str = "aurora.exe";
+pub const APP_EXE: &str = "ruststeam.exe";
 pub const UNINSTALL_EXE: &str = "uninstall.exe";
-const INSTALL_MANIFEST: &str = "aurora-files.txt";
-/// Known Aurora-owned files in the install directory (used when uninstalling
-/// installs created before `aurora-files.txt` existed, or as an explicit
+const INSTALL_MANIFEST: &str = "ruststeam-files.txt";
+/// Known RustSteam-owned files in the install directory (used when uninstalling
+/// installs created before `ruststeam-files.txt` existed, or as an explicit
 /// allowlist so uninstall never wipes unrelated user files).
 const OWNED_FILES: &[&str] = &[
     APP_EXE,
@@ -21,13 +21,13 @@ const OWNED_FILES: &[&str] = &[
     "steamhost.exe",
     "SDL3.dll",
     "SDL3-LICENSE.txt",
-    "aurora.log",
+    "ruststeam.log",
     "steamclient.log",
     INSTALL_MANIFEST,
 ];
-const UNINSTALL_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Aurora";
-const APP_PATHS_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths\aurora.exe";
-/// Names from before the rename to Aurora (0.7.2 and older): an update
+const UNINSTALL_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\RustSteam";
+const APP_PATHS_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths\ruststeam.exe";
+/// Names from before the rename to RustSteam (0.7.2 and older): an update
 /// moves an install over from them.
 const OLD_EXE: &str = "steam-rs.exe";
 const OLD_UNINSTALL_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\SteamInRust";
@@ -78,7 +78,7 @@ fn log(p: &Shared, line: String) {
 
 pub fn default_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
-    base.join("Programs").join("Aurora")
+    base.join("Programs").join("RustSteam")
 }
 
 /// Where an earlier install lives, from its "Apps & features" entry.
@@ -95,7 +95,7 @@ pub fn installed_dir() -> Option<PathBuf> {
 pub fn install(opts: &Options, p: &Shared, wait: Duration) -> Result<(), String> {
     std::fs::create_dir_all(&opts.dir).map_err(|e| format!("{}: {e}", opts.dir.display()))?;
     log(p, format!("Output folder: {}", opts.dir.display()));
-    set(p, |g| g.file = i18n::tr_dyn("Waiting for Aurora to close…"));
+    set(p, |g| g.file = i18n::tr_dyn("Waiting for RustSteam to close…"));
     wait_unlocked(&opts.dir.join(APP_EXE), wait)?;
     // An update from before the rename: the running copy is steam-rs.exe.
     wait_unlocked(&opts.dir.join(OLD_EXE), wait)?;
@@ -149,7 +149,7 @@ pub fn install(opts: &Options, p: &Shared, wait: Duration) -> Result<(), String>
             log(p, format!("Create shortcut: {}", link.display()));
         }
         if opts.desktop {
-            let link = desktop_dir()?.join("Aurora.lnk");
+            let link = desktop_dir()?.join("RustSteam.lnk");
             shortcut(&link, &exe)?;
             log(p, format!("Create shortcut: {}", link.display()));
         }
@@ -161,7 +161,7 @@ pub fn install(opts: &Options, p: &Shared, wait: Duration) -> Result<(), String>
             log(p, format!("Create shortcut: {}", link.display()));
         }
         if let Ok(desktop) = desktop_dir() {
-            let link = desktop.join("Aurora.lnk");
+            let link = desktop.join("RustSteam.lnk");
             if link.exists() && shortcut(&link, &exe).is_ok() {
                 log(p, format!("Update shortcut: {}", link.display()));
             }
@@ -179,7 +179,7 @@ pub fn install(opts: &Options, p: &Shared, wait: Duration) -> Result<(), String>
 
 /// Remove the app. `data`: also delete settings, saved sign-ins and caches.
 pub fn uninstall(dir: &Path, data: bool, p: &Shared) -> Result<(), String> {
-    set(p, |g| g.file = i18n::tr_dyn("Waiting for Aurora to close…"));
+    set(p, |g| g.file = i18n::tr_dyn("Waiting for RustSteam to close…"));
     wait_unlocked(&dir.join(APP_EXE), Duration::from_secs(20))?;
     set(p, |g| {
         g.fraction = 0.2;
@@ -192,14 +192,14 @@ pub fn uninstall(dir: &Path, data: bool, p: &Shared) -> Result<(), String> {
     let _ = reg(&["delete", APP_PATHS_KEY, "/f"]);
     let _ = reg(&["delete", OLD_APP_PATHS_KEY, "/f"]);
     // Startup entry, if the app added one (under either name).
-    for name in ["Aurora", "SteamInRust"] {
+    for name in ["RustSteam", "SteamInRust"] {
         let _ = reg(&["delete", RUN_KEY, "/v", name, "/f"]);
     }
     set(p, |g| {
         g.fraction = 0.4;
         g.file = i18n::tr_dyn("Removing files…");
     });
-    remove_aurora_files(dir, p);
+    remove_ruststeam_files(dir, p);
     if data {
         set(p, |g| {
             g.fraction = 0.7;
@@ -287,7 +287,7 @@ fn dir_and_ancestors_are_real(dir: &Path) -> bool {
         .is_ok_and(|m| !is_symlink_or_reparse(&m) && m.is_dir())
 }
 
-/// Build the trusted allowlist of Aurora-owned relative paths strictly from
+/// Build the trusted allowlist of RustSteam-owned relative paths strictly from
 /// `OWNED_FILES` plus entries embedded in this binary's own `PAYLOAD` (never
 /// from any writable file inside the install directory).
 fn trusted_owned_rels() -> Vec<PathBuf> {
@@ -311,9 +311,9 @@ fn trusted_owned_rels() -> Vec<PathBuf> {
     rels
 }
 
-/// Delete only Aurora-owned files inside `dir`, verifying no ancestor or target
+/// Delete only RustSteam-owned files inside `dir`, verifying no ancestor or target
 /// is a symlink/reparse point, and remove only now-empty subdirectories.
-fn remove_aurora_files(dir: &Path, p: &Shared) {
+fn remove_ruststeam_files(dir: &Path, p: &Shared) {
     if !dir_and_ancestors_are_real(dir) {
         return;
     }
@@ -352,7 +352,7 @@ fn remove_aurora_files(dir: &Path, p: &Shared) {
             }
         }
     }
-    // Remove only empty Aurora-owned subdirectories (deepest first).
+    // Remove only empty RustSteam-owned subdirectories (deepest first).
     subdirs.sort_by(|a, b| b.components().count().cmp(&a.components().count()));
     subdirs.dedup();
     for sd in subdirs {
@@ -373,7 +373,7 @@ fn data_dirs() -> Vec<PathBuf> {
 /// symlinks/reparse points, also when an old copy is in the way.
 fn replace_file(path: &Path, data: &[u8]) -> Result<(), String> {
     let parent = path.parent().unwrap_or(Path::new("."));
-    let stage = tempfile::Builder::new().prefix(".aurora-update-").tempdir_in(parent).map_err(|e| e.to_string())?;
+    let stage = tempfile::Builder::new().prefix(".ruststeam-update-").tempdir_in(parent).map_err(|e| e.to_string())?;
     let tmp = stage.path().join("new");
     std::fs::write(&tmp, data).map_err(|e| e.to_string())?;
     install_staged_file(path, &tmp, stage)
@@ -413,7 +413,7 @@ fn wait_unlocked_with(exe: &Path, wait: Duration, rename: impl Fn(&Path, &Path) 
             return rename(&probe, exe).map_err(|e| format!("could not restore {} from {}: {e}", exe.display(), probe.display()));
         }
         if start.elapsed() > wait {
-            return Err(i18n::tr_dyn("Aurora is still running. Close it (also from the tray) and try again."));
+            return Err(i18n::tr_dyn("RustSteam is still running. Close it (also from the tray) and try again."));
         }
         std::thread::sleep(Duration::from_millis(300));
     }
@@ -424,9 +424,9 @@ fn register(dir: &Path) -> Result<(), String> {
     let un = dir.join(UNINSTALL_EXE).display().to_string();
     let size_kb: u64 = std::fs::read_dir(dir).map(|r| r.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum::<u64>() / 1024).unwrap_or(0);
     let values: [(&str, &str, String); 10] = [
-        ("DisplayName", "REG_SZ", "Aurora".into()),
+        ("DisplayName", "REG_SZ", "RustSteam".into()),
         ("DisplayVersion", "REG_SZ", env!("CARGO_PKG_VERSION").into()),
-        ("Publisher", "REG_SZ", "Aurora".into()),
+        ("Publisher", "REG_SZ", "RustSteam".into()),
         ("DisplayIcon", "REG_SZ", format!("{exe},0")),
         ("InstallLocation", "REG_SZ", dir.display().to_string()),
         ("UninstallString", "REG_SZ", format!("\"{un}\" --uninstall")),
@@ -472,7 +472,7 @@ fn start_menu_dir() -> PathBuf {
 }
 
 fn start_menu_link() -> PathBuf {
-    start_menu_dir().join("Aurora.lnk")
+    start_menu_dir().join("RustSteam.lnk")
 }
 
 fn desktop_dir() -> Result<PathBuf, String> {
@@ -500,16 +500,16 @@ fn desktop_dir() -> Result<PathBuf, String> {
 
 fn remove_shortcuts() -> Result<(), String> {
     let sm = start_menu_dir();
-    let sm_link = sm.join("Aurora.lnk");
+    let sm_link = sm.join("RustSteam.lnk");
     let _ = std::fs::remove_file(&sm_link);
     let _ = std::fs::remove_file(sm.join(OLD_LINK));
-    let sub = sm.join("Aurora");
-    let _ = std::fs::remove_file(sub.join("Aurora.lnk"));
+    let sub = sm.join("RustSteam");
+    let _ = std::fs::remove_file(sub.join("RustSteam.lnk"));
     let _ = std::fs::remove_dir(&sub);
     #[cfg(windows)]
     win_shell::notify_dir(&sm);
     if let Ok(desktop) = desktop_dir() {
-        let _ = std::fs::remove_file(desktop.join("Aurora.lnk"));
+        let _ = std::fs::remove_file(desktop.join("RustSteam.lnk"));
         let _ = std::fs::remove_file(desktop.join(OLD_LINK));
         #[cfg(windows)]
         win_shell::notify_dir(&desktop);
@@ -517,7 +517,7 @@ fn remove_shortcuts() -> Result<(), String> {
     Ok(())
 }
 
-/// Move an install from before the rename over to Aurora's names: the old
+/// Move an install from before the rename over to RustSteam's names: the old
 /// program file, its "Apps & features" entry, shortcuts (kept where they
 /// were, under the new name) and `steam://` links pointing at steam-rs.exe.
 fn migrate_old_names(dir: &Path, exe: &Path, p: &Shared) {
@@ -538,8 +538,8 @@ fn migrate_old_names(dir: &Path, exe: &Path, p: &Shared) {
         let old_link = desktop.join(OLD_LINK);
         if old_link.exists() {
             let _ = std::fs::remove_file(&old_link);
-            let _ = shortcut(&desktop.join("Aurora.lnk"), exe);
-            log(p, format!("Create shortcut: {}", desktop.join("Aurora.lnk").display()));
+            let _ = shortcut(&desktop.join("RustSteam.lnk"), exe);
+            log(p, format!("Create shortcut: {}", desktop.join("RustSteam.lnk").display()));
         }
     }
     if let Some(out) = reg(&["query", STEAM_LINK_KEY, "/ve"]) {
@@ -548,7 +548,7 @@ fn migrate_old_names(dir: &Path, exe: &Path, p: &Shared) {
             if cmd.to_lowercase().contains(&old_path.to_lowercase()) {
                 let new = format!("\"{}\" \"%1\"", exe.display());
                 let _ = reg(&["add", STEAM_LINK_KEY, "/ve", "/d", &new, "/f"]);
-                log(p, "steam:// links now open Aurora".into());
+                log(p, "steam:// links now open RustSteam".into());
             }
         }
     }
@@ -588,13 +588,13 @@ fn shortcut_powershell(link: &Path, target: &Path) -> Result<(), String> {
     // Pass paths strictly via environment variables (never interpolated into
     // single-quoted PowerShell literals, which are vulnerable to Unicode smart-quote
     // delimiter injection like U+2018/U+2019).
-    let script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:AURORA_PS_LINK);$s.TargetPath=$env:AURORA_PS_TARGET;$s.WorkingDirectory=$env:AURORA_PS_DIR;$s.IconLocation=($env:AURORA_PS_TARGET + ',0');$s.Description='Aurora';$s.Save()";
+    let script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:RUSTSTEAM_PS_LINK);$s.TargetPath=$env:RUSTSTEAM_PS_TARGET;$s.WorkingDirectory=$env:RUSTSTEAM_PS_DIR;$s.IconLocation=($env:RUSTSTEAM_PS_TARGET + ',0');$s.Description='RustSteam';$s.Save()";
     powershell_with_env(
         script,
         &[
-            ("AURORA_PS_LINK", link.as_os_str()),
-            ("AURORA_PS_TARGET", target.as_os_str()),
-            ("AURORA_PS_DIR", dir.as_os_str()),
+            ("RUSTSTEAM_PS_LINK", link.as_os_str()),
+            ("RUSTSTEAM_PS_TARGET", target.as_os_str()),
+            ("RUSTSTEAM_PS_DIR", dir.as_os_str()),
         ],
     )
     .map(|_| ())
@@ -624,26 +624,26 @@ fn schedule_delete(dir: &Path) {
              for ($i = 0; $i -lt 20; $i++) {{ \
                Start-Sleep -Milliseconds 500; \
                try {{ \
-                 if (-not (Test-NoReparse $env:AURORA_PS_DIR)) {{ exit 0 }}; \
-                 if (Test-Path -LiteralPath $env:AURORA_PS_UNINSTALLER) {{ \
-                   $u = Get-Item -LiteralPath $env:AURORA_PS_UNINSTALLER -Force -ErrorAction Stop; \
+                 if (-not (Test-NoReparse $env:RUSTSTEAM_PS_DIR)) {{ exit 0 }}; \
+                 if (Test-Path -LiteralPath $env:RUSTSTEAM_PS_UNINSTALLER) {{ \
+                   $u = Get-Item -LiteralPath $env:RUSTSTEAM_PS_UNINSTALLER -Force -ErrorAction Stop; \
                    if ($u.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {{ exit 0 }}; \
-                   Remove-Item -LiteralPath $env:AURORA_PS_UNINSTALLER -Force -ErrorAction SilentlyContinue \
+                   Remove-Item -LiteralPath $env:RUSTSTEAM_PS_UNINSTALLER -Force -ErrorAction SilentlyContinue \
                  }}; \
-                 if (-not (Test-Path -LiteralPath $env:AURORA_PS_UNINSTALLER)) {{ break }} \
+                 if (-not (Test-Path -LiteralPath $env:RUSTSTEAM_PS_UNINSTALLER)) {{ break }} \
                }} catch {{ exit 0 }} \
              }}; \
              try {{ \
-               if (Test-NoReparse $env:AURORA_PS_DIR) {{ \
-                 [System.IO.Directory]::Delete($env:AURORA_PS_DIR, $false) \
+               if (Test-NoReparse $env:RUSTSTEAM_PS_DIR) {{ \
+                 [System.IO.Directory]::Delete($env:RUSTSTEAM_PS_DIR, $false) \
                }} \
              }} catch {{}}",
             pid = std::process::id(),
         );
         let _ = std::process::Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", &script])
-            .env("AURORA_PS_UNINSTALLER", &uninstaller)
-            .env("AURORA_PS_DIR", dir)
+            .env("RUSTSTEAM_PS_UNINSTALLER", &uninstaller)
+            .env("RUSTSTEAM_PS_DIR", dir)
             .creation_flags(0x0800_0000 | 0x0000_0008)
             .spawn();
     }
@@ -677,7 +677,7 @@ pub fn free_space(dir: &Path) -> Option<u64> {
     if !drive.chars().all(|c| c.is_ascii_alphanumeric()) || drive.is_empty() {
         return None;
     }
-    let out = powershell_with_env("(Get-PSDrive -Name $env:AURORA_PS_DRIVE).Free", &[("AURORA_PS_DRIVE", std::ffi::OsStr::new(&drive))]).ok()?;
+    let out = powershell_with_env("(Get-PSDrive -Name $env:RUSTSTEAM_PS_DRIVE).Free", &[("RUSTSTEAM_PS_DRIVE", std::ffi::OsStr::new(&drive))]).ok()?;
     out.trim().parse().ok()
 }
 
@@ -899,7 +899,7 @@ mod win_shell {
 
         let target_w = wide_os(target.as_os_str());
         let dir_w = wide_os(target.parent().unwrap_or(target).as_os_str());
-        let desc_w = wide_str("Aurora");
+        let desc_w = wide_str("RustSteam");
         let link_w = wide_os(link.as_os_str());
 
         unsafe {
@@ -940,7 +940,7 @@ mod tests {
 
     #[test]
     fn safe_manifest_rel_rejects_traversal_roots_and_drives() {
-        assert_eq!(safe_manifest_rel("aurora.exe"), Some(PathBuf::from("aurora.exe")));
+        assert_eq!(safe_manifest_rel("ruststeam.exe"), Some(PathBuf::from("ruststeam.exe")));
         assert_eq!(safe_manifest_rel("sub/file.dll"), Some(PathBuf::from("sub/file.dll")));
         assert!(safe_manifest_rel("").is_none());
         assert!(safe_manifest_rel("../evil.exe").is_none());
@@ -953,21 +953,21 @@ mod tests {
     }
 
     #[test]
-    fn remove_aurora_files_preserves_unrelated_user_files() {
-        let dir = std::env::temp_dir().join(format!("aurora-installer-sec04-{}", std::process::id()));
+    fn remove_ruststeam_files_preserves_unrelated_user_files() {
+        let dir = std::env::temp_dir().join(format!("ruststeam-installer-sec04-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(APP_EXE), b"app").unwrap();
         std::fs::write(dir.join("steamclient64.dll"), b"dll").unwrap();
-        std::fs::write(dir.join("aurora-files.txt"), b"user-important.docx\n").unwrap();
+        std::fs::write(dir.join("ruststeam-files.txt"), b"user-important.docx\n").unwrap();
         std::fs::write(dir.join("user-important.docx"), b"keep me").unwrap();
 
         let shared = Shared::default();
-        remove_aurora_files(&dir, &shared);
+        remove_ruststeam_files(&dir, &shared);
 
         assert!(!dir.join(APP_EXE).exists());
         assert!(!dir.join("steamclient64.dll").exists());
-        assert!(!dir.join("aurora-files.txt").exists());
+        assert!(!dir.join("ruststeam-files.txt").exists());
         // Untrusted manifest entry must NOT authorize deleting unrelated files.
         assert!(dir.join("user-important.docx").exists());
         let _ = std::fs::remove_dir_all(&dir);

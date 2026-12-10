@@ -1,6 +1,6 @@
 //! `steam://` links, single-instance forwarding, and desktop shortcuts.
 //!
-//! - Aurora can register itself as the handler for `steam://` links
+//! - RustSteam can register itself as the handler for `steam://` links
 //!   (Settings → Interface). The previous handler is saved so it can be
 //!   restored with one click.
 //! - Only one copy runs: a second launch (e.g. from a link or shortcut)
@@ -48,7 +48,7 @@ pub fn open_http(url: &str) -> bool {
     open::that_detached(parsed.as_str()).is_ok()
 }
 
-/// The page in Aurora a Steam web link stands for, if Aurora has one:
+/// The page in RustSteam a Steam web link stands for, if RustSteam has one:
 /// profiles (`/profiles/<id>` and custom `/id/<name>` URLs), store pages,
 /// and the community pages the hub shows (workshop, guides, discussions…).
 pub fn in_app(url: &str) -> Option<(String, Option<String>)> {
@@ -81,7 +81,7 @@ pub fn in_app(url: &str) -> Option<(String, Option<String>)> {
     let parts: Vec<&str> = path.split(['?', '#']).next().unwrap_or_default().split('/').filter(|p| !p.is_empty()).collect();
     match (host, parts.as_slice()) {
         ("steamcommunity.com", [kind, who, more @ ..]) if kind.eq_ignore_ascii_case("profiles") || kind.eq_ignore_ascii_case("id") => {
-            // Profile lists Aurora shows itself; anything else opens the profile.
+            // Profile lists RustSteam shows itself; anything else opens the profile.
             let section = match more.first().map(|s| s.to_ascii_lowercase()).as_deref() {
                 Some("games") => "/games",
                 Some("badges") => "/badges",
@@ -102,7 +102,7 @@ pub fn in_app(url: &str) -> Option<(String, Option<String>)> {
     Some(view.to_page())
 }
 
-/// Where a link clicked in Steam text goes: a page in Aurora when it has one
+/// Where a link clicked in Steam text goes: a page in RustSteam when it has one
 /// (see [`in_app`]), otherwise the browser.
 pub fn web_action(url: &str) -> Option<extensions::Action> {
     if let Some((page, arg)) = in_app(url) {
@@ -116,7 +116,7 @@ pub fn web_action(url: &str) -> Option<extensions::Action> {
 /// on Steam), like a browser. Call it before drawing the page: its widgets
 /// are added after, so they keep their own clicks and menus.
 pub fn page_url_menu(ui: &mut egui::Ui, url: &str) {
-    let resp = ui.interact(ui.max_rect(), ui.id().with("aurora-page-url-menu"), egui::Sense::click());
+    let resp = ui.interact(ui.max_rect(), ui.id().with("ruststeam-page-url-menu"), egui::Sense::click());
     resp.context_menu(|ui| {
         if ui.button(format!("{}  {}", ui::icons::COPY, i18n::t!("Copy page URL"))).clicked() {
             ui.ctx().copy_text(url.to_string());
@@ -130,8 +130,8 @@ pub fn with_query(base: &str, params: &[(&str, &str)]) -> String {
     reqwest::Url::parse_with_params(base, params).map(String::from).unwrap_or_else(|_| base.to_string())
 }
 
-/// Whether Aurora can open this Steam destination.
-pub(crate) fn is_aurora_link(url: &str) -> bool {
+/// Whether RustSteam can open this Steam destination.
+pub(crate) fn is_ruststeam_link(url: &str) -> bool {
     in_app(url).is_some() || parse(url).is_some_and(|link| link != Link::Show) || big_picture_mode(url).is_some()
 }
 
@@ -516,7 +516,7 @@ pub fn is_default_handler() -> bool {
     current_handler().is_some_and(|h| h.to_lowercase().contains(&exe().to_lowercase()))
 }
 
-/// Make Aurora open `steam://` links (saves the old handler first).
+/// Make RustSteam open `steam://` links (saves the old handler first).
 #[cfg(windows)]
 pub fn register() -> Result<(), String> {
     if let Some(old) = current_handler().filter(|h| !h.to_lowercase().contains(&exe().to_lowercase())) {
@@ -760,7 +760,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn steam_web_links_open_in_aurora() {
+    fn steam_web_links_open_in_ruststeam() {
         let page = |u: &str| in_app(u).map(|(p, a)| (p, a.unwrap_or_default()));
         let p = |page: &str, arg: &str| Some((page.to_string(), arg.to_string()));
         assert_eq!(page("https://steamcommunity.com/profiles/76561198000000001"), p("profile", "76561198000000001"));
@@ -807,11 +807,11 @@ mod tests {
 
     #[test]
     fn recognizes_supported_game_links_for_the_overlay() {
-        assert!(is_aurora_link("steam://store/620"));
-        assert!(is_aurora_link("steam://open/downloads"));
-        assert!(is_aurora_link("https://store.steampowered.com/app/620/"));
-        assert!(!is_aurora_link("steam://unknown"));
-        assert!(!is_aurora_link("https://example.org/"));
+        assert!(is_ruststeam_link("steam://store/620"));
+        assert!(is_ruststeam_link("steam://open/downloads"));
+        assert!(is_ruststeam_link("https://store.steampowered.com/app/620/"));
+        assert!(!is_ruststeam_link("steam://unknown"));
+        assert!(!is_ruststeam_link("https://example.org/"));
     }
 
     #[test]
@@ -819,8 +819,8 @@ mod tests {
         let expected = Some(("profile".to_string(), Some("76561197999984396".to_string())));
         assert_eq!(in_app("steam://url/SteamIDPage/76561197999984396"), expected);
         assert_eq!(in_app("steam://openurl/https://steamcommunity.com/profiles/76561197999984396"), expected);
-        assert!(!is_aurora_link("steam://url/SteamIDPage/not-an-id"));
-        assert!(!is_aurora_link("steam://openurl/https://example.org/"));
+        assert!(!is_ruststeam_link("steam://url/SteamIDPage/not-an-id"));
+        assert!(!is_ruststeam_link("steam://openurl/https://example.org/"));
     }
 
     #[test]
@@ -862,12 +862,12 @@ mod tests {
     }
 
     #[test]
-    fn aurora_logo_svg_loads() {
+    fn ruststeam_logo_svg_loads() {
         let ctx = egui::Context::default();
         egui_extras::install_image_loaders(&ctx);
         ctx.include_bytes(ui::brand::LOGO_URI, ui::brand::LOGO_SVG);
         let poll = ctx.try_load_image(ui::brand::LOGO_URI, egui::SizeHint::Size { width: 32, height: 32, maintain_aspect_ratio: true });
-        assert!(matches!(poll, Ok(egui::load::ImagePoll::Ready { .. })), "expected Aurora SVG logo to decode, got {:?}", poll.err());
+        assert!(matches!(poll, Ok(egui::load::ImagePoll::Ready { .. })), "expected RustSteam SVG logo to decode, got {:?}", poll.err());
     }
 }
 

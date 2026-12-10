@@ -19,6 +19,23 @@ use crate::{
 
 // ----------------------------------------------------------------------------
 
+/// RustSteam pixel-art mode: when on, every rectangle is drawn with square
+/// corners, every blurred shadow becomes a hard drop shadow, and circles are
+/// drawn as squares. Set once per frame by the theme.
+static PIXEL_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Turn the pixel-art look on or off for all tessellation.
+pub fn set_pixel_mode(on: bool) {
+    PIXEL_MODE.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether the pixel-art look is on.
+pub fn pixel_mode() -> bool {
+    PIXEL_MODE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+// ----------------------------------------------------------------------------
+
 #[expect(clippy::approx_constant)]
 mod precomputed_vertices {
     // fn main() {
@@ -1653,6 +1670,13 @@ impl Tessellator {
             return;
         }
 
+        if pixel_mode() {
+            // Pixel art: dots, avatars and radio buttons are squares.
+            let rect = Rect::from_center_size(center, Vec2::splat(2.0 * radius));
+            let square = RectShape::new(rect, crate::CornerRadius::ZERO, fill, stroke, StrokeKind::Outside);
+            return self.tessellate_rect(&square, out);
+        }
+
         if self.options.prerasterized_discs && fill != Color32::TRANSPARENT {
             let radius_px = radius * self.pixels_per_point;
             // strike the right balance between some circles becoming too blurry, and some too sharp.
@@ -2006,7 +2030,11 @@ impl Tessellator {
             angle,
         } = *rect_shape;
 
-        let mut corner_radius = CornerRadiusF32::from(corner_radius);
+        let mut corner_radius = if pixel_mode() { CornerRadiusF32::ZERO } else { CornerRadiusF32::from(corner_radius) };
+        if pixel_mode() {
+            // Pixel art: hard-edged drop shadows instead of soft blur.
+            blur_width = 0.0;
+        }
         let round_to_pixels = round_to_pixels.unwrap_or(self.options.round_rects_to_pixels);
 
         if stroke.width == 0.0 {

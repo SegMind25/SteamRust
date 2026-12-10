@@ -1,5 +1,5 @@
 //! Linux `LD_PRELOAD` shim for games that call `ISteamHTMLSurface::CreateBrowser`
-//! while running under Aurora's headless `steamhost` (which runs Valve's
+//! while running under RustSteam's headless `steamhost` (which runs Valve's
 //! `steamclient.so` without `steamui.so` or `steamwebhelper`).
 //!
 //! Without `steamwebhelper`, `ISteamHTMLSurface::CreateBrowser()` returns a
@@ -29,7 +29,7 @@ static LOG_PATH: OnceLock<Option<String>> = OnceLock::new();
 
 fn trace_log(msg: std::fmt::Arguments<'_>) {
     let path = LOG_PATH.get_or_init(|| {
-        std::env::var("AURORA_HTML_SHIM_LOG").ok().filter(|s| !s.is_empty())
+        std::env::var("RUSTSTEAM_HTML_SHIM_LOG").ok().filter(|s| !s.is_empty())
     });
     let Some(path) = path else { return };
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
@@ -312,19 +312,19 @@ fn helpers() -> &'static Mutex<HashMap<u32, HelperProc>> {
 }
 
 fn find_helper_binary() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("AURORA_HTML_HELPER").filter(|s| !s.is_empty()).map(PathBuf::from) {
+    if let Some(p) = std::env::var_os("RUSTSTEAM_HTML_HELPER").filter(|s| !s.is_empty()).map(PathBuf::from) {
         if p.is_file() {
             return Some(p);
         }
     }
     #[cfg(target_os = "linux")]
     if let Some(dir) = interpose::self_lib_dir() {
-        let candidate = dir.join("aurora-html-helper");
+        let candidate = dir.join("ruststeam-html-helper");
         if candidate.is_file() {
             return Some(candidate);
         }
     }
-    Some(PathBuf::from("aurora-html-helper"))
+    Some(PathBuf::from("ruststeam-html-helper"))
 }
 
 fn spawn_helper_for(handle: u32, initial_size: (u32, u32)) -> Option<HelperProc> {

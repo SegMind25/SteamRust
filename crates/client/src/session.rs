@@ -769,7 +769,7 @@ async fn online(
             {
                 sink(Event::AntiCheatWarning { app_id, install_dir, args, skip_cloud: true });
             } else {
-            // Steam's download and shader settings as chosen in Aurora,
+            // Steam's download and shader settings as chosen in RustSteam,
             // before anything of Steam's starts for this game.
             if !st.shader_jobs.contains_key(&app_id) && !st.running.contains_key(&app_id) {
                 launch::apply_steam_prefs();
@@ -784,7 +784,7 @@ async fn online(
             // create it: set it up so our steamclient answers from the start.
             #[cfg(not(windows))]
             let setup = app
-                .filter(|_| mode == Some(crate::LaunchMode::Aurora) && script.is_none() && !busy && !st.prefix_setups.contains(&app_id))
+                .filter(|_| mode == Some(crate::LaunchMode::RustSteam) && script.is_none() && !busy && !st.prefix_setups.contains(&app_id))
                 .and_then(|a| launch::prefix_setup(a, &install_dir));
             #[cfg(windows)]
             let setup: Option<std::process::Command> = None;
@@ -861,7 +861,7 @@ async fn online(
                 sink(Event::Error(e));
             } else {
                 // Like Steam: bring down newer cloud saves first.
-                let sync = st.apps.get(&app_id).is_some_and(|app| st.game_launch_mode(app, &install_dir, args.controller).uses_aurora_sync());
+                let sync = st.apps.get(&app_id).is_some_and(|app| st.game_launch_mode(app, &install_dir, args.controller).uses_ruststeam_sync());
                 match st.cloud_target(app_id, &install_dir).filter(|_| sync) {
                     // Offline: play with the saves on this PC; they go up once online.
                     Some(_) if st.link != Link::Online && !st.running.contains_key(&app_id) => {
@@ -1013,7 +1013,7 @@ async fn online(
                                 sink(Event::AntiCheatWarning { app_id, install_dir, args, skip_cloud: false });
                                 continue;
                             }
-                            mode.uses_aurora_sync()
+                            mode.uses_ruststeam_sync()
                         } else {
                             false
                         };
@@ -3297,8 +3297,8 @@ impl Online {
                 // The user's own Steam engine, headless, signs in on a second
                 // CM session and reports ClientGamesPlayed itself once the game
                 // connects via Steamworks. Do NOT call games_played() on
-                // Aurora's CM connection here — Steam enforces single-session
-                // gaming and will kick Aurora with EResult::LoggedInElsewhere
+                // RustSteam's CM connection here — Steam enforces single-session
+                // gaming and will kick RustSteam with EResult::LoggedInElsewhere
                 // ("Logged in from another location") as soon as the game
                 // initializes Steamworks (#139). It needs the live refresh token.
                 let app = app.clone();
@@ -3318,7 +3318,7 @@ impl Online {
                 };
                 #[cfg(windows)]
                 let overlay: Option<(u16, String)> = None;
-                let needs_vpad = launch::needs_aurora_input_route(app_id, args.controller);
+                let needs_vpad = launch::needs_ruststeam_input_route(app_id, args.controller);
                 let ctrl_override = crate::pads::effective_controller_override(app_id, args.controller);
                 let include_xbox = ctrl_override == 1
                     || crate::input_config::app_binding(app_id) != crate::input_config::BindingChoice::Auto;
@@ -3362,7 +3362,7 @@ impl Online {
                 });
                 return Ok(());
             }
-            crate::LaunchMode::Aurora => {
+            crate::LaunchMode::RustSteam => {
                 let token = self.ipc.register(app_id);
                 let is64 = launch::exe_is_64bit(app, dir);
                 let dll64 = launch::steamclient_dll(true);
@@ -3389,7 +3389,7 @@ impl Online {
                         || crate::input_config::app_binding(app_id) != crate::input_config::BindingChoice::Auto;
                     let ok = swapped.is_ok()
                         && input_decision.enabled
-                        && launch::needs_aurora_input_route(app_id, args.controller)
+                        && launch::needs_ruststeam_input_route(app_id, args.controller)
                         && crate::pads::start_virtual_pads(include_xbox);
                     (ok, include_xbox)
                 };
@@ -3506,7 +3506,7 @@ impl Online {
             {
                 // Keep our steamclient registered briefly after the first Hello
                 // so a launcher that spawns the actual gameplay child process
-                // (possibly of a different bitness) still loads Aurora's DLL.
+                // (possibly of a different bitness) still loads RustSteam's DLL.
                 tokio::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(15)).await;
                     launch::swap_loaded(&tok);
@@ -3517,7 +3517,7 @@ impl Online {
         };
         match req {
             Request::Hello if self.link != Link::Online => {
-                tracing::info!("game {app_id} (pid {pid}) connected to Aurora's steamclient (offline)");
+                tracing::info!("game {app_id} (pid {pid}) connected to RustSteam's steamclient (offline)");
                 mark_swap_loaded(token);
                 let mut session = self.ipc_session(app_id);
                 session.stats = offline::offline_view(&offline::load_stats(me, app_id));
@@ -3534,7 +3534,7 @@ impl Online {
                 let _ = reply.send(Reply::Stored { eresult: eresult::OK, crc });
             }
             Request::Hello => {
-                tracing::info!("game {app_id} (pid {pid}) connected to Aurora's steamclient");
+                tracing::info!("game {app_id} (pid {pid}) connected to RustSteam's steamclient");
                 mark_swap_loaded(token);
                 let session = self.ipc_session(app_id);
                 let language = session.game_language.clone();

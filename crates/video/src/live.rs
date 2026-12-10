@@ -619,7 +619,7 @@ mod tests {
     #[ignore = "requires local ffmpeg HLS fixtures"]
     fn ffmpeg_broadcast_handles_audio_and_silent_feeds() {
         let ctx = egui::Context::default();
-        for (env, expect_audio) in [("AURORA_TEST_HLS_AV", true), ("AURORA_TEST_HLS_SILENT", false)] {
+        for (env, expect_audio) in [("RUSTSTEAM_TEST_HLS_AV", true), ("RUSTSTEAM_TEST_HLS_SILENT", false)] {
             let player = LivePlayer::start(&ctx, std::env::var(env).expect(env));
             let start = std::time::Instant::now();
             while start.elapsed() < std::time::Duration::from_secs(8) {
@@ -798,7 +798,7 @@ fn start_hls_auth_proxy(master_url: String, auth_params: String, stop: Arc<Atomi
         let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() else { return };
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
-            .user_agent("Mozilla/5.0 Aurora")
+            .user_agent("Mozilla/5.0 RustSteam")
             .build()
             .unwrap_or_default();
         let mut playlists = vec![master_url];

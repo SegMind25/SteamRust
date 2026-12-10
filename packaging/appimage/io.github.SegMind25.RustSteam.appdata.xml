@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.SegMind25.RustSteam</id>
+  <name>RustSteam</name>
+  <summary>Unofficial native Steam desktop client written in Rust</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.SegMind25">
+    <name>RustSteam contributors</name>
+  </developer>
+  <description>
+    <p>RustSteam is an unofficial native Steam desktop client written in Rust with Store, Library, Downloads, Big Picture mode, Friends and Chat, and game launching with Steam host, Proton, Steamworks, and Vulkan overlay support.</p>
+  </description>
+  <launchable type="desktop-id">io.github.SegMind25.RustSteam.desktop</launchable>
+  <url type="homepage">https://segmind25.github.io/SteamRust/</url>
+  <url type="bugtracker">https://github.com/SegMind25/SteamRust/issues</url>
+  <content_rating type="oars-1.1" />
+</component>

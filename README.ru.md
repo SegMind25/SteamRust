@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/ru/banner.png" alt="Aurora: клиент Steam, переписанный на Rust" width="100%">
+  <img src="docs/media/banner-ru.png" alt="RustSteam: пиксельный клиент Steam на Rust" width="100%">
 </p>
 
 <p align="center">
@@ -12,27 +12,32 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/madonchik123/SteamInRust/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/madonchik123/SteamInRust?style=flat-square&color=4F8CFF"></a>
-  <a href="https://github.com/madonchik123/SteamInRust/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/madonchik123/SteamInRust/ci.yml?branch=main&style=flat-square&label=CI"></a>
-  <img alt="Windows 10 и 11" src="https://img.shields.io/badge/Windows%2010%20%C2%B7%2011-4F8CFF?style=flat-square">
-  <img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-2FB36B?style=flat-square">
+  <a href="https://github.com/SegMind25/SteamRust/releases/latest"><img alt="Релиз" src="https://img.shields.io/github/v/release/SegMind25/SteamRust?include_prereleases&style=flat-square&color=EF7D57"></a>
+  <a href="https://github.com/SegMind25/SteamRust/actions/workflows/build.yml"><img alt="Сборка" src="https://img.shields.io/github/actions/workflow/status/SegMind25/SteamRust/build.yml?branch=main&style=flat-square&label=build&color=EF7D57"></a>
+  <img alt="Linux и Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20Windows-41A6F6?style=flat-square">
+  <img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-38B764?style=flat-square">
 </p>
 
-# Aurora
+# RustSteam
 
-**Десктопный клиент Steam, переписанный на Rust.** Магазин, библиотека,
+**Пиксельный десктопный клиент Steam для Linux и Windows, написанный на Rust.** Магазин, библиотека,
 загрузки, друзья, чат, инвентарь, Торговая площадка, Steam Cloud и оверлей по
 Shift+Tab в одном нативном процессе без встроенного браузера. Он входит в ваш
 аккаунт Steam и работает с серверами Steam напрямую. Бесплатный, с открытым
 кодом (MIT), неофициальный.
 
 Официальный клиент сделан на Chromium: десяток процессов `steamwebhelper.exe`
-рисуют веб-страницы. Aurora рисует всё сам на видеокарте с помощью
+рисуют веб-страницы. RustSteam рисует всё сам на видеокарте с помощью
 [egui](https://github.com/emilk/egui), поэтому запускается примерно за две
 секунды и в простое занимает около четверти гигабайта.
 
+Весь интерфейс в стиле пиксель-арт: квадратные углы, контуры в 2 пикселя,
+жёсткие тени, пиксельный шрифт [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans)
+и ночная палитра с ржаво-оранжевым акцентом. Классические палитры остались в
+**Настройки → Оформление**.
+
 <p align="center">
-  <img src="docs/media/ru/store.png" alt="Страница игры Hades в магазине Aurora с трейлером" width="100%">
+  <img src="docs/media/screenshots/store.png" alt="Магазин RustSteam в стиле пиксель-арт" width="100%">
 </p>
 
 ## Что уже работает
@@ -43,7 +48,7 @@ Shift+Tab в одном нативном процессе без встроен�
 - **Магазин.** Главная, поиск, метки с фильтрами, список желаемого и корзина.
   Трейлеры на страницах игр играют прямо в приложении. Цены показаны в валюте
   вашего кошелька, игры, которые у вас уже есть, отмечены. Игру можно подарить,
-  даже если она у вас есть, и Aurora заранее проверит, доставит ли Steam
+  даже если она у вас есть, и RustSteam заранее проверит, доставит ли Steam
   подарок в регион друга. Оплата проходит на сайте Steam, так требует Steam.
 - **Библиотека.** Все ваши игры, коллекции (вместе с «Избранным» и «Скрытым»
   из Steam), сторонние игры, фильтры, достижения и полные свойства игры:
@@ -68,7 +73,7 @@ Shift+Tab в одном нативном процессе без встроен�
   локальными копиями, сохранения из офлайна выгружаются, когда сеть вернётся.
 - **Игры.** Игры без античита получают достижения, статистику, облачные
   сохранения, лобби, P2P, Мастерскую, инвентарь, браузер серверов, скриншоты и
-  Steam Input от собственного `steamclient` Aurora, включая 32-битные
+  Steam Input от собственного `steamclient` RustSteam, включая 32-битные
   игры. Старые сетевые игры (например, Human Fall Flat) играют с друзьями и
   незнакомцами из официального клиента. Игры с VAC, Easy Anti-Cheat или BattlEye всегда запускаются
   через официальный клиент, незаметно, чтобы античит работал как задумано
@@ -77,7 +82,7 @@ Shift+Tab в одном нативном процессе без встроен�
   достижения, руководства и заметки. Как и в Steam, он рисуется внутри игры
   (игры на D3D11), поэтому работает и в полноэкранном режиме. Любое окно можно
   закрепить поверх игры.
-- **Офлайн-режим.** Работает как в Steam. Если связь пропала, Aurora
+- **Офлайн-режим.** Работает как в Steam. Если связь пропала, RustSteam
   переподключается, не выходя из аккаунта, и запущенные игры продолжают работать.
 - **Плагины.** Небольшие скрипты на [Rhai](https://rhai.rs) добавляют страницы,
   уведомления и автоматизацию, только с теми разрешениями, которые вы дали.
@@ -85,26 +90,26 @@ Shift+Tab в одном нативном процессе без встроен�
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/ru/library.png" alt="Библиотека: сетка игр, коллекции в боковой панели"></td>
-    <td width="50%"><img src="docs/media/ru/inventory.png" alt="Инвентарь: предмет Dota 2 с ценой и графиком"></td>
+    <td width="50%"><img src="docs/media/screenshots/library.png" alt="Библиотека: сетка игр, коллекции в боковой панели"></td>
+    <td width="50%"><img src="docs/media/screenshots/inventory.png" alt="Инвентарь"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/ru/profile.png" alt="Профиль: уровень, недавняя активность, комментарии"></td>
-    <td width="50%"><img src="docs/media/ru/startup-race.gif" alt="Aurora и Steam запускаются рядом"></td>
+    <td width="50%"><img src="docs/media/screenshots/profile.png" alt="Профиль: уровень, недавняя активность, комментарии"></td>
+    <td width="50%"><img src="docs/media/screenshots/bigpicture.png" alt="Режим Big Picture"></td>
   </tr>
 </table>
 
-<sub>Скриншоты сделаны в режиме <code>--demo</code> с тестовыми данными аккаунта.</sub>
+<sub>Скриншоты снимает <a href=".github/workflows/build.yml">workflow сборки</a> в режиме <code>--demo</code> с тестовыми данными аккаунта.</sub>
 
 ## Производительность
 
-**Aurora открывает окно примерно в 4 раза быстрее Steam и занимает
+**RustSteam открывает окно примерно в 4 раза быстрее Steam и занимает
 меньше четверти памяти** на том же ПК, с тем же аккаунтом и сетью. Замерено
-8 ноября 2026 года на Ryzen 5 5600 с 16 ГБ памяти, Windows 11: Aurora
+8 ноября 2026 года на Ryzen 5 5600 с 16 ГБ памяти, Windows 11: RustSteam
 0.4.0 против Steam 11.15.70.27. Оба клиента открывались на библиотеке. Каждое
 число — типичный результат из 5 запусков:
 
-| | Steam | Aurora |
+| | Steam | RustSteam |
 | --- | ---: | ---: |
 | Запуск → главное окно | 9,4 с | 2,4 с |
 | Запуск → библиотека полностью отрисована | 19,2 с | 10,0 с |
@@ -116,21 +121,21 @@ Shift+Tab в одном нативном процессе без встроен�
 | Открыть страницу игры в библиотеке | 0,85 с | 0,06 с |
 | Открыть «Друзья и чат» | 1,32 с | 0,05 с |
 
-Большая часть времени до полностью отрисованной библиотеки у Aurora
+Большая часть времени до полностью отрисованной библиотеки у RustSteam
 уходит на загрузку обложек из сети. Когда обложки уже в кеше на диске (тёплый
 запуск), получилось 7,2 с. Сам список игр появляется примерно через 1 с после
-запуска: Aurora показывает библиотеку с прошлого входа, пока Steam
+запуска: RustSteam показывает библиотеку с прошлого входа, пока Steam
 присылает актуальную. Методика, разброс и что не учитывалось:
 [docs/benchmarks.md](docs/benchmarks.md) (на английском).
 
 ## Скачать
 
-Берите в [последнем релизе](https://github.com/madonchik123/SteamInRust/releases/latest):
+Берите в [последнем релизе](https://github.com/SegMind25/SteamRust/releases/latest):
 
 | Файл | Что это |
 | --- | --- |
-| `Aurora-Setup-<версия>.exe` | Установщик. Ставит только для вашего пользователя, без прав администратора, в `%LOCALAPPDATA%\Programs\Aurora`, и обновляется сам |
-| `Aurora-<версия>-portable.zip` | То же приложение без установщика. Само не обновляется |
+| `RustSteam-Setup-<версия>.exe` | Установщик. Ставит только для вашего пользователя, без прав администратора, в `%LOCALAPPDATA%\Programs\RustSteam`, и обновляется сам |
+| `RustSteam-<версия>-portable.zip` | То же приложение без установщика. Само не обновляется |
 | `SHA256SUMS.txt` | Контрольные суммы обоих файлов |
 
 Нужны Windows 10 или 11 (64-бит) и аккаунт Steam. Войти можно паролем со Steam
@@ -140,16 +145,16 @@ Guard или по QR-коду из мобильного приложения Ste
 
 ## Это безопасно?
 
-- **Аккаунт.** Aurora входит так же, как официальный клиент и мобильное
+- **Аккаунт.** RustSteam входит так же, как официальный клиент и мобильное
   приложение Steam. Данные входа хранятся только на вашем ПК, в папке данных
   приложения вашего пользователя, и отправляются только в Steam.
-- **Античиты.** Aurora никогда не трогает античиты. Игры с ними всегда
+- **Античиты.** RustSteam никогда не трогает античиты. Игры с ними всегда
   запускаются через клиент Valve.
 - **Другие соединения.** Кроме Steam, приложение обращается только к GitHub
   (за обновлениями) и к сервису курсов валют (когда вы проверяете регион
   подарка). Если вы добавите свой ключ, ещё к IsThereAnyDeal (история цен).
   Телеметрии нет.
-- **Неофициальный.** Aurora не сделан и не одобрен Valve.
+- **Неофициальный.** RustSteam не сделан и не одобрен Valve.
 
 ## Плагины
 
@@ -185,12 +190,16 @@ fn page() {
 
 ## Сборка из исходников
 
-Нужны [Rust](https://rustup.rs) и MinGW-w64. Проект использует GNU-тулчейн
-(см. `rust-toolchain.toml`).
+Каждый пуш в `main` собирается для Linux и Windows в
+[GitHub Actions](.github/workflows/build.yml): готовые файлы лежат в
+**Artifacts** запуска, а для тегов `v*` — в [релизах](https://github.com/SegMind25/SteamRust/releases).
+
+Для локальной сборки нужен [Rust](https://rustup.rs); на Windows — MinGW-w64
+и GNU-тулчейн.
 
 ```sh
-git clone https://github.com/madonchik123/SteamInRust.git
-cd Aurora
+git clone https://github.com/SegMind25/SteamRust.git
+cd SteamRust
 cargo run                  # вход в ваш аккаунт
 cargo run -- --demo        # тестовые данные, без входа
 cargo test --workspace
@@ -254,11 +263,14 @@ Conventional Commits (`feat: …`, `fix: …`): из них собираются
 
 ## Благодарности
 
-Шрифты: [Inter](https://rsms.me/inter/) (OFL). Иконки: [Phosphor](https://phosphoricons.com) (MIT).
+Форк [Aurora](https://github.com/mollie2999/Aurora) (mollie2999), основанного на
+[SteamInRust](https://github.com/madonchik123/SteamInRust) (madonchik123).
+Шрифты: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), [Geist](https://github.com/vercel/geist-font)
+и [Inter](https://rsms.me/inter/) (OFL). Палитра по мотивам Sweetie 16 (GrafxKid). Иконки: [Phosphor](https://phosphoricons.com) (MIT).
 Описания протокола: [SteamDatabase/Protobufs](https://github.com/SteamDatabase/Protobufs).
 История цен: [IsThereAnyDeal](https://isthereanydeal.com).
 
 ## Лицензия
 
 [MIT](LICENSE). Steam и логотип Steam — товарные знаки Valve Corporation.
-Aurora не связан с Valve и не одобрен ею.
+RustSteam не связан с Valve и не одобрен ею.

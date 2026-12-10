@@ -1,6 +1,6 @@
 //! # User plugins
 //!
-//! The Aurora answer to SteamBrew/Millennium, without injecting into
+//! The RustSteam answer to SteamBrew/Millennium, without injecting into
 //! anything: plugins are folders in the user's plugin directory:
 //!
 //! ```text
