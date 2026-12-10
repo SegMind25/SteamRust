@@ -365,6 +365,17 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
 .btn:active, .pill:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
 .brand svg, .src svg { image-rendering: pixelated; }
 h1, h2, h3, .brand { letter-spacing: .02em; }
+
+/* Screenshots keep their own shape (no cropping); tidy news cards. */
+.hero-art img, .window img { aspect-ratio: 1298 / 704; object-fit: contain; height: auto; background: var(--bg); }
+.window { border-width: 2px; }
+.news > a { gap: var(--s-2); padding: 0 0 var(--s-4); background: var(--surface); overflow: hidden; }
+.news img { order: -1; border: 0; border-bottom: 2px solid var(--border); }
+.news .when, .news h3, .news .src { margin-inline: var(--s-4); }
+.news .when { margin-top: var(--s-2); }
+.news h3 { min-height: 2.7em; }
+@media (min-width: 900px) { .hero { align-items: center; } .hero-art { margin-top: 0; padding-block: var(--s-8); } }
+.btn, .pill { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -425,19 +436,19 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
     <div class="news">
       <a href="https://github.com/SegMind25/SteamRust/blob/main/CHANGELOG.md">
         <span class="when">10 Dec 2026</span>
-        <img src="assets/img/news-arch.webp" width="640" height="360" loading="lazy" alt="">
+        <img src="assets/img/news-1.webp" width="640" height="360" loading="lazy" alt="">
         <h3>RustSteam goes pixel art: square corners, chunky outlines, hard shadows and a pixel font</h3>
         <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
       </a>
       <a href="https://github.com/SegMind25/SteamRust/actions/workflows/build.yml">
         <span class="when">10 Dec 2026</span>
-        <img src="assets/img/news-trailers.webp" width="640" height="360" loading="lazy" alt="">
+        <img src="assets/img/news-2.webp" width="640" height="360" loading="lazy" alt="">
         <h3>Every Linux and Windows package is now built automatically on GitHub</h3>
         <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
       </a>
       <a href="https://github.com/SegMind25/SteamRust">
         <span class="when">10 Dec 2026</span>
-        <img src="assets/img/news-shaders.webp" width="640" height="360" loading="lazy" alt="">
+        <img src="assets/img/news-3.webp" width="640" height="360" loading="lazy" alt="">
         <h3>A new name and a new icon: a rusty gear letting off steam</h3>
         <span class="src"><svg aria-hidden="true"><use href="#logo"/></svg>RustSteam</span>
       </a>
@@ -457,7 +468,7 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
     </div>
     <div class="stage">
       <figure id="p-library" role="tabpanel" aria-labelledby="t-library">
-        <div class="window"><img src="assets/img/library.webp" width="1298" height="704" loading="lazy" alt="The library: Hades under recent games, then nine games as a grid of covers, with the game list and filters in the sidebar"></div>
+        <div class="window"><img src="assets/img/library.webp" width="1298" height="704" alt="The library: Hades under recent games, then nine games as a grid of covers, with the game list and filters in the sidebar"></div>
         <figcaption><b>Library.</b> Recent games, then everything you own as covers you can resize. Collections, filters and hidden games in the sidebar; non-Steam games sit with the rest.</figcaption>
       </figure>
       <figure id="p-store" role="tabpanel" aria-labelledby="t-store" hidden>
