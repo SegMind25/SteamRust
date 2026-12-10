@@ -1,0 +1,65 @@
+[package]
+name = "aurora"
+description = "A native Steam client written in Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "aurora"
+path = "src/main.rs"
+
+[dependencies]
+client.workspace = true
+extensions.workspace = true
+plugins.workspace = true
+store.workspace = true
+video.workspace = true
+local.workspace = true
+model.workspace = true
+ui.workspace = true
+themes.workspace = true
+i18n.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_extras.workspace = true
+image.workspace = true
+fast_image_resize = { version = "6", default-features = false, features = ["std", "only_u8x4"] }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+fs4 = "1"
+qrcode.workspace = true
+global-hotkey.workspace = true
+rfd = "0.18"
+open.workspace = true
+directories.workspace = true
+sha2 = "0.10"
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+tray-icon.workspace = true
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { workspace = true, features = ["wayland", "x11"] }
+# mallopt / malloc_trim (main.rs: memory given back to the system).
+libc = "0.2"
+# Tray icon over D-Bus (StatusNotifierItem): no GTK loop needed.
+ksni = { version = "0.3.7", features = ["blocking"] }
+# Taskbar/dock download progress over D-Bus (com.canonical.Unity.LauncherEntry).
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+# Raising the window on Wayland with the tray's activation token.
+raw-window-handle = "0.6"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+# Shift+Tab overlay: which window is in front (X11/XWayland, where games run).
+x11rb = "0.13"

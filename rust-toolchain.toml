@@ -1,0 +1,4 @@
+# Linux fork: the native stable toolchain (upstream pins
+# stable-x86_64-pc-windows-gnu for its Windows-only build).
+[toolchain]
+channel = "stable"

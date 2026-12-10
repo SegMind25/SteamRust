@@ -1,0 +1,21 @@
+[package]
+name = "local"
+description = "Reads the local Steam installation: libraries, games, accounts, playtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vdf.workspace = true
+model.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+open.workspace = true
+proto.workspace = true
+prost.workspace = true
+sha1 = "0.10"
+sha2 = "0.10"
+fs4 = "1"
+serde.workspace = true
+serde_json.workspace = true
+directories.workspace = true
