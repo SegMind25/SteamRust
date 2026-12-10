@@ -376,6 +376,9 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
 .news h3 { min-height: 2.7em; }
 @media (min-width: 900px) { .hero { align-items: center; } .hero-art { margin-top: 0; padding-block: var(--s-8); } }
 .btn, .pill { white-space: nowrap; }
+
+.gh-mark { width: 18px; height: 18px; fill: currentColor; flex: none; vertical-align: -3px; }
+.foot-gh { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
 </style>
 </head>
 <body>
@@ -401,7 +404,7 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
       <a class="pill" href="faq/"><i class="i" aria-hidden="true">&#xE2CE;</i>FAQ</a>
     </nav>
     <span class="spacer"></span>
-    <a class="pill gh" href="https://github.com/SegMind25/SteamRust" aria-label="Source on GitHub"><i class="i" aria-hidden="true">&#xE278;</i><span>GitHub</span></a>
+    <a class="pill gh" href="https://github.com/SegMind25/SteamRust" aria-label="Source on GitHub"><svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
     <a class="btn btn-brand" href="#download">Get RustSteam</a>
   </div>
 </header>
@@ -618,42 +621,42 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
       <p>Every build is on the latest GitHub release. On Linux, RustSteam needs Steam installed for Proton and the Steam host; store trailers need <code>ffmpeg</code>, and <code>libpulse</code> for sound. <a class="link" href="install/">Full install instructions →</a></p>
     </div>
     <div class="dl">
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/ruststeam-bin-x86_64.pkg.tar.zst" download>
+      <a href="/download/ruststeam-bin-x86_64.pkg.tar.zst" download>
         <i class="i os" aria-hidden="true">&#xE390;</i><h3>Arch Linux</h3><span class="ext">.pkg.tar.zst</span>
         <p>Install with <code>sudo pacman -U</code>.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/ruststeam_amd64.deb" download>
+      <a href="/download/ruststeam_amd64.deb" download>
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Debian &amp; Ubuntu</h3><span class="ext">.deb · amd64</span>
         <p>Install with <code>sudo apt install</code>.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/ruststeam.x86_64.rpm" download>
+      <a href="/download/ruststeam.x86_64.rpm" download>
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Fedora</h3><span class="ext">.rpm · x86_64</span>
         <p>Install with <code>sudo dnf install</code>.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/RustSteam-x86_64.AppImage" download>
+      <a href="/download/RustSteam-x86_64.AppImage" download>
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>AppImage</h3><span class="ext">.AppImage · x86_64</span>
         <p>Portable, for SteamOS, Bazzite and any distro.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/RustSteam-x86_64.flatpak" download>
+      <a href="/download/RustSteam-x86_64.flatpak" download>
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Flatpak</h3><span class="ext">.flatpak · experimental</span>
         <p>Install with <code>flatpak install --user</code>.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/RustSteam-Linux-x86_64.tar.gz" download>
+      <a href="/download/RustSteam-Linux-x86_64.tar.gz" download>
         <i class="i os" aria-hidden="true">&#xEB02;</i><h3>Linux tarball</h3><span class="ext">.tar.gz · x86_64</span>
         <p>Unpack anywhere and run it.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/RustSteam-Setup.exe" download>
+      <a href="/download/RustSteam-Setup.exe" download>
         <i class="i os" aria-hidden="true">&#xE692;</i><h3>Windows installer</h3><span class="ext">Setup .exe · 10 &amp; 11</span>
         <p>Installs and keeps itself up to date.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
       </a>
-      <a href="https://github.com/SegMind25/SteamRust/releases/download/continuous/RustSteam-portable.zip" download>
+      <a href="/download/RustSteam-portable.zip" download>
         <i class="i os" aria-hidden="true">&#xE2A0;</i><h3>Windows portable</h3><span class="ext">.zip</span>
         <p>No installer. Unzip and run.</p>
         <span class="go">Download <i class="i" aria-hidden="true">&#xE06C;</i></span>
@@ -683,6 +686,7 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
 
 <footer>
   <div class="wrap credits">
+    <p><a class="foot-gh" href="https://github.com/SegMind25/SteamRust"><svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>RustSteam on GitHub</a></p>
     <p>MIT licensed. Fonts: <a href="https://github.com/eifetx/Pixelify-Sans">Pixelify Sans</a> and <a href="https://github.com/vercel/geist-font">Geist</a> (OFL). Icons: <a href="https://phosphoricons.com">Phosphor</a> (MIT).</p>
     <p>Unofficial. Not affiliated with Valve. Steam is a trademark of Valve Corporation.</p>
   </div>
@@ -741,7 +745,7 @@ h1, h2, h3, .brand { letter-spacing: .02em; }
   if (os) {
     document.getElementById('dl-main-text').textContent = 'Download for ' + os;
     // Straight to the file: the Windows installer, or the AppImage on Linux.
-    document.getElementById('dl-main').href = 'https://github.com/SegMind25/SteamRust/releases/download/continuous/' + (os === 'Windows' ? 'RustSteam-Setup.exe' : 'RustSteam-x86_64.AppImage');
+    document.getElementById('dl-main').href = '/download/' + (os === 'Windows' ? 'RustSteam-Setup.exe' : 'RustSteam-x86_64.AppImage');
   }
 
   // Copy the build commands, without prompts and comments.

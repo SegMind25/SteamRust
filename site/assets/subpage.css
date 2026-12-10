@@ -199,3 +199,6 @@ footer { background: var(--chrome); border-top: 1px solid var(--border); }
 .btn:active, .pill:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
 .brand svg, .src svg { image-rendering: pixelated; }
 h1, h2, h3, .brand { letter-spacing: .02em; }
+
+.gh-mark { width: 18px; height: 18px; fill: currentColor; flex: none; vertical-align: -3px; }
+.foot-gh { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
