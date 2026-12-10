@@ -75,7 +75,11 @@ madonchik123. Free, open source (MIT), and unofficial.
   </tr>
 </table>
 
-<sub>Captured automatically by the <a href=".github/workflows/build.yml">build workflow</a> from <code>ruststeam --demo</code> (sample account data, no sign-in).</sub>
+<p align="center">
+  <img src="docs/media/screenshots/inventory.png" alt="RustSteam's inventory" width="100%">
+</p>
+
+<sub>Captured with <code>ruststeam --demo</code> (sample account data, no sign-in).</sub>
 
 ## FAQ
 

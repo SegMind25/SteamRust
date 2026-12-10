@@ -99,7 +99,7 @@ Shift+Tab в одном нативном процессе без встроен�
   </tr>
 </table>
 
-<sub>Скриншоты снимает <a href=".github/workflows/build.yml">workflow сборки</a> в режиме <code>--demo</code> с тестовыми данными аккаунта.</sub>
+<sub>Скриншоты сделаны в режиме <code>ruststeam --demo</code> с тестовыми данными аккаунта.</sub>
 
 ## Производительность
 
