@@ -38,7 +38,7 @@ processes.
 - **Built for Linux & Windows:** native Wayland and X11 on Linux, per-game
   Proton selection, Vulkan Shift+Tab overlay, windowless Steam host, system tray
   and desktop notifications, plus packages for Arch, Debian/Ubuntu, Fedora,
-  AppImage (SteamOS/Bazzite), Flatpak, and Windows.
+  AppImage (SteamOS/Bazzite), and Windows.
 - **Big Picture & Steam Deck UI:** controller-first fullscreen interface with
   Quick Access menu (`ruststeam --bigpicture` or `ruststeam --steam-deck`).
 - **Custom themes & Rhai plugins:** declarative theme support and sandboxed
@@ -166,14 +166,8 @@ newest build of `main` from the
 | `ruststeam_<version>_amd64.deb` | **Debian, Ubuntu 22.04+, Linux Mint, Pop!_OS** — `sudo apt install ./ruststeam_…_amd64.deb` |
 | `ruststeam-<version>-1.x86_64.rpm` | **Fedora, openSUSE, RHEL-based** — `sudo dnf install ./ruststeam-….rpm` |
 | `RustSteam-Linux-x86_64.tar.gz` | **Generic Linux x86_64** — unpack and run `./ruststeam` |
-| `RustSteam-<version>-x86_64.flatpak` | **Experimental Flatpak** — `flatpak install --user ./RustSteam-….flatpak` (Flathub submission planned once ready) |
 | `RustSteam-Setup-<version>.exe` | **Windows 10 / 11 (64-bit)** — user-level installer with automatic updates |
 | `RustSteam-<version>-portable.zip` | **Windows 10 / 11 (64-bit)** — portable archive, no installer |
-
-> **Note on Flatpak:** The experimental Flatpak keeps its own settings and
-> library data. It bundles the `steamhost` helper, which needs access to Valve's
-> Steam engine for the headless launch path. Use a native package or AppImage
-> for the smoothest host Steam, Proton, and in-game overlay integration.
 
 Store trailers on Linux need `ffmpeg`, and `libpulse` for sound.
 

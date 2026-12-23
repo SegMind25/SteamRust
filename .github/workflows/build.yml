@@ -4,7 +4,7 @@
 #   push a tag like v1.0.0 or v1.0.0-rc8        ->  also a GitHub release
 #
 # Linux:   RustSteam-Linux-x86_64.tar.gz, AppImage (+ .zsync), .deb, .rpm,
-#          Arch .pkg.tar.zst, experimental Flatpak, README screenshots
+#          Arch .pkg.tar.zst, README screenshots
 # Windows: RustSteam-Setup-<version>.exe (auto-updating installer),
 #          RustSteam-<version>-portable.zip
 name: Build
@@ -207,33 +207,6 @@ jobs:
           name: arch
           path: out/
 
-  flatpak:
-    name: Flatpak (experimental)
-    needs: linux
-    runs-on: ubuntu-24.04
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: linux
-          path: dist
-      - name: Flatpak runtime
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive flathub org.freedesktop.Platform//25.08
-      - name: Bundle
-        run: |
-          v=${{ needs.linux.outputs.version }}
-          mkdir -p out
-          packaging/flatpak/build-bundle.sh dist/RustSteam-Linux-x86_64.tar.gz "out/RustSteam-$v-x86_64.flatpak"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: flatpak
-          path: out/
-
   windows:
     name: Windows (installer, portable zip)
     runs-on: windows-latest
@@ -283,7 +256,7 @@ jobs:
   release:
     name: GitHub release
     if: startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.linux.result == 'success' && needs.windows.result == 'success'
-    needs: [linux, windows, arch, flatpak]
+    needs: [linux, windows, arch]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -295,7 +268,7 @@ jobs:
         run: |
           mkdir release
           find artifacts -type f \( -name '*.tar.gz' -o -name '*.AppImage' -o -name '*.zsync' -o -name '*.deb' \
-            -o -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name 'PKGBUILD' -o -name '*.flatpak' -o -name '*.exe' -o -name '*.zip' \) \
+            -o -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name 'PKGBUILD' -o -name '*.exe' -o -name '*.zip' \) \
             -exec cp {} release/ \;
           cd release
           # The Windows updater checks its download against this file.
@@ -314,7 +287,7 @@ jobs:
   continuous:
     name: Continuous build release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !cancelled() && needs.linux.result == 'success' && needs.windows.result == 'success'
-    needs: [linux, windows, arch, flatpak]
+    needs: [linux, windows, arch]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -329,7 +302,7 @@ jobs:
         run: |
           mkdir release
           find artifacts -type f \( -name '*.tar.gz' -o -name '*.AppImage' -o -name '*.zsync' -o -name '*.deb' \
-            -o -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name 'PKGBUILD' -o -name '*.flatpak' -o -name '*.exe' -o -name '*.zip' \) \
+            -o -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name 'PKGBUILD' -o -name '*.exe' -o -name '*.zip' \) \
             -exec cp {} release/ \;
           cd release
           # Fixed names, so the website can link straight to each file.
@@ -339,7 +312,6 @@ jobs:
               RustSteam-*-portable.zip) mv -- "$f" RustSteam-portable.zip ;;
               RustSteam-*-x86_64.AppImage) mv -- "$f" RustSteam-x86_64.AppImage ;;
               RustSteam-*-x86_64.AppImage.zsync) mv -- "$f" RustSteam-x86_64.AppImage.zsync ;;
-              RustSteam-*-x86_64.flatpak) mv -- "$f" RustSteam-x86_64.flatpak ;;
               ruststeam_*_amd64.deb) mv -- "$f" ruststeam_amd64.deb ;;
               ruststeam-bin-*.pkg.tar.zst) mv -- "$f" ruststeam-bin-x86_64.pkg.tar.zst ;;
               ruststeam-*.x86_64.rpm) mv -- "$f" ruststeam.x86_64.rpm ;;
@@ -368,7 +340,6 @@ jobs:
           | \`ruststeam.x86_64.rpm\` | Fedora, openSUSE |
           | \`ruststeam-bin-x86_64.pkg.tar.zst\` | Arch, CachyOS, EndeavourOS |
           | \`RustSteam-Linux-x86_64.tar.gz\` | Any Linux: unpack and run \`./ruststeam\` |
-          | \`RustSteam-x86_64.flatpak\` | Flatpak (experimental) |
           NOTES
           sed -i 's/^          //' notes.md
           gh release create continuous release/* --target "$GITHUB_SHA" --prerelease --latest=false \

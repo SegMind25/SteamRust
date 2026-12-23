@@ -11,7 +11,6 @@ const FILES = new Set([
   'RustSteam-Setup.exe',
   'RustSteam-portable.zip',
   'RustSteam-x86_64.AppImage',
-  'RustSteam-x86_64.flatpak',
   'RustSteam-Linux-x86_64.tar.gz',
   'ruststeam_amd64.deb',
   'ruststeam.x86_64.rpm',
