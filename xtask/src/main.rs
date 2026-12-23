@@ -110,7 +110,7 @@ fn package() -> Result {
     copy(&release.join("ruststeam-html-helper.exe"), &stage.join("ruststeam-html-helper.exe"))?;
     // The helper doesn't start without Microsoft's loader next to it: the GNU
     // toolchain can't link it statically.
-    copy(&webview2_loader(&release)?, &stage.join("WebView2Loader.dll"))?;
+    copy(&webview2_loader(&root)?, &stage.join("WebView2Loader.dll"))?;
     // SDL3 reads PlayStation, Switch and other non-Xbox controllers for games
     // (crates/client/src/pads.rs). Prefer RUSTSTEAM_SDL3 if set, otherwise use the
     // vendored official build and include its zlib license notice.
@@ -166,16 +166,27 @@ fn package() -> Result {
     Ok(())
 }
 
-/// The 64-bit WebView2Loader.dll that the webview2-com-sys build script
-/// unpacks into its output folder.
-fn webview2_loader(release: &Path) -> Result<PathBuf> {
-    fs::read_dir(release.join("build"))
-        .map_err(|e| e.to_string())?
+/// The 64-bit WebView2Loader.dll that comes with the webview2-com-sys crate.
+/// Taken from the crate's own folder: where cargo puts build script output
+/// differs between cargo versions.
+fn webview2_loader(root: &Path) -> Result<PathBuf> {
+    let out = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
+        .current_dir(root)
+        .args(["metadata", "--format-version", "1", "--locked"])
+        .output()
+        .map_err(|e| format!("cargo metadata: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("cargo metadata failed: {}", String::from_utf8_lossy(&out.stderr)));
+    }
+    let meta: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("cargo metadata: {e}"))?;
+    meta["packages"]
+        .as_array()
+        .into_iter()
         .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with("webview2-com-sys-"))
-        .map(|e| e.path().join("out").join("x64").join("WebView2Loader.dll"))
+        .filter(|p| p["name"] == "webview2-com-sys")
+        .filter_map(|p| Path::new(p["manifest_path"].as_str()?).parent().map(|d| d.join("x64").join("WebView2Loader.dll")))
         .find(|p| p.is_file())
-        .ok_or_else(|| "WebView2Loader.dll not found in the webview2-com-sys build output".into())
+        .ok_or_else(|| "WebView2Loader.dll not found in the webview2-com-sys crate".into())
 }
 
 /// Zip every file directly inside `dir` (the stage folder is flat).
@@ -192,4 +203,13 @@ fn zip_dir(dir: &Path, out: &Path) -> Result {
     }
     zip.finish().map_err(|e| e.to_string())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn finds_the_webview2_loader() {
+        let dll = super::webview2_loader(&super::root()).unwrap();
+        assert_eq!(&std::fs::read(dll).unwrap()[..2], b"MZ");
+    }
 }
