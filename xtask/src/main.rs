@@ -108,6 +108,9 @@ fn package() -> Result {
     copy(&release.join("steamhost.exe"), &stage.join("steamhost.exe"))?;
     // On-demand WebView2 helper for games that call ISteamHTMLSurface::LoadURL.
     copy(&release.join("ruststeam-html-helper.exe"), &stage.join("ruststeam-html-helper.exe"))?;
+    // The helper doesn't start without Microsoft's loader next to it: the GNU
+    // toolchain can't link it statically.
+    copy(&webview2_loader(&release)?, &stage.join("WebView2Loader.dll"))?;
     // SDL3 reads PlayStation, Switch and other non-Xbox controllers for games
     // (crates/client/src/pads.rs). Prefer RUSTSTEAM_SDL3 if set, otherwise use the
     // vendored official build and include its zlib license notice.
@@ -161,6 +164,18 @@ fn package() -> Result {
     fs::write(dist.join("SHA256SUMS.txt"), sums).map_err(|e| e.to_string())?;
     println!("Done: {}", dist.display());
     Ok(())
+}
+
+/// The 64-bit WebView2Loader.dll that the webview2-com-sys build script
+/// unpacks into its output folder.
+fn webview2_loader(release: &Path) -> Result<PathBuf> {
+    fs::read_dir(release.join("build"))
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with("webview2-com-sys-"))
+        .map(|e| e.path().join("out").join("x64").join("WebView2Loader.dll"))
+        .find(|p| p.is_file())
+        .ok_or_else(|| "WebView2Loader.dll not found in the webview2-com-sys build output".into())
 }
 
 /// Zip every file directly inside `dir` (the stage folder is flat).

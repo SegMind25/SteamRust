@@ -25,6 +25,7 @@ pub const UTILS_CLASS: &str = ".?AVIClientUtilsMap@@";
 const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x8;
 const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 0x4;
 const GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT: u32 = 0x2;
+const SEM_FAILCRITICALERRORS: u32 = 0x1;
 const MEM_COMMIT: u32 = 0x1000;
 const PAGE_GUARD: u32 = 0x100;
 const READABLE: u32 = 0x02 | 0x04 | 0x08 | 0x20 | 0x40 | 0x80;
@@ -62,6 +63,8 @@ unsafe extern "system" {
     fn LoadLibraryExW(name: *const u16, file: *mut c_void, flags: u32) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
     fn GetLastError() -> u32;
+    fn GetErrorMode() -> u32;
+    fn SetErrorMode(mode: u32) -> u32;
     fn SetDllDirectoryW(dir: *const u16) -> i32;
     fn GetModuleHandleExW(flags: u32, addr: *const c_void, module: *mut *mut c_void) -> i32;
     fn VirtualQuery(addr: *const c_void, info: *mut MemoryInfo, len: usize) -> usize;
@@ -127,6 +130,7 @@ pub const NO_DUMPS: &str = "C:\\steamhost|no-dumps";
 /// Must run before any other thread starts (it sets env vars).
 pub fn for_client(root: &Path) -> Result<Lib, String> {
     let root = steam_root(root)?;
+    quiet_children();
     // SAFETY: single-threaded at this point (called first thing from main).
     unsafe {
         std::env::set_var("SteamPath", &root);
@@ -136,6 +140,18 @@ pub fn for_client(root: &Path) -> Result<Lib, String> {
     // steamclient writes some files to the working directory.
     std::env::set_current_dir(&root).map_err(|e| format!("chdir {}: {e}", root.display()))?;
     Lib::load(&root)
+}
+
+/// No Windows error window for helpers the engine starts. It runs small tools
+/// such as `gldriverquery.exe`; when one can't start (a Steam folder without
+/// its SDL2.dll), Windows would show "System Error" over the game, though
+/// nothing depends on the tool. Child processes inherit this setting; the game
+/// isn't one of them (RustSteam starts it).
+fn quiet_children() {
+    // SAFETY: only changes this process's error mode.
+    unsafe {
+        SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS);
+    }
 }
 
 /// The Steam folder without the `\\?\` prefix `canonicalize` adds, which
@@ -367,6 +383,12 @@ mod tests {
     unsafe extern "system" {
         fn VirtualAlloc(addr: *mut c_void, size: usize, kind: u32, protect: u32) -> *mut c_void;
         fn VirtualFree(addr: *mut c_void, size: usize, kind: u32) -> i32;
+    }
+
+    #[test]
+    fn helpers_do_not_show_error_windows() {
+        quiet_children();
+        assert_ne!(unsafe { GetErrorMode() } & SEM_FAILCRITICALERRORS, 0);
     }
 
     #[test]

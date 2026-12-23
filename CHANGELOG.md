@@ -23,6 +23,10 @@
 
 ### Fixes
 
+* **Windows:** no more "gldriverquery.exe - System Error" window when a game
+  starts through the Steam host and Steam's own driver check can't run.
+* **Windows:** the web sign-in window some games open can start: the package
+  was missing `WebView2Loader.dll`.
 * RustSteam no longer crashes at startup in Spanish, French or Russian (the
   translation files listed some texts twice).
 
