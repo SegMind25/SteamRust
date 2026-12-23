@@ -428,6 +428,33 @@ fn rows(bp: &mut BigPicture, f: &mut Frame, ctx: &egui::Context) -> Vec<Row> {
                     }),
                 ));
             }
+            if s.while_playing {
+                out.push(toggle(
+                    "dl-limit-playing",
+                    t!("Limit bandwidth while playing"),
+                    t!("Keeps your ping low in online games."),
+                    s.limit_playing,
+                    dl(|d| d.limit_playing = !d.limit_playing),
+                ));
+                if s.limit_playing {
+                    let speed_idx = SPEEDS_KBPS.iter().position(|x| *x == s.playing_kbps).unwrap_or(0);
+                    out.push(choice(
+                        "dl-playing-speed",
+                        t!("Speed limit"),
+                        "",
+                        format!("{:.1} MB/s", s.playing_kbps as f32 / 1000.0),
+                        speed_idx == 0,
+                        speed_idx + 1 >= SPEEDS_KBPS.len(),
+                        step_act(|_, f, _, delta| {
+                            with_downloads(f, |d, cx| {
+                                let mut st = d.tv_settings();
+                                st.playing_kbps = step_in(&SPEEDS_KBPS, st.playing_kbps, delta);
+                                d.tv_apply(cx, st);
+                            });
+                        }),
+                    ));
+                }
+            }
             out.push(toggle("dl-schedule", t!("Only auto-update games between"), "", s.schedule, dl(|d| d.schedule = !d.schedule)));
             if s.schedule {
                 out.push(choice(

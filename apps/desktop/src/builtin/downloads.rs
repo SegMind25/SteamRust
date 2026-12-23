@@ -17,6 +17,10 @@ pub struct DownloadSettings {
     /// KB/s
     pub limit_kbps: u32,
     pub while_playing: bool,
+    /// With `while_playing`: slow downloads down during a game (keeps ping low).
+    pub limit_playing: bool,
+    /// KB/s
+    pub playing_kbps: u32,
     pub schedule: bool,
     pub schedule_from: u8,
     pub schedule_to: u8,
@@ -32,6 +36,8 @@ impl Default for DownloadSettings {
             limit_bandwidth: false,
             limit_kbps: 10_000,
             while_playing: false,
+            limit_playing: true,
+            playing_kbps: 2_500,
             schedule: false,
             schedule_from: 1,
             schedule_to: 7,
@@ -59,6 +65,15 @@ pub struct Downloads {
     dragging: Option<model::AppId>,
     /// Order just sent to the engine, shown until the engine reports it.
     pending_order: Option<Vec<model::AppId>>,
+}
+
+impl DownloadSettings {
+    /// The speed limit for the engine in KB/s, 0 = unlimited.
+    fn engine_limit(&self, playing: bool) -> u64 {
+        let always = self.limit_bandwidth.then_some(self.limit_kbps);
+        let in_game = (playing && self.limit_playing).then_some(self.playing_kbps);
+        always.into_iter().chain(in_game).min().unwrap_or(0) as u64
+    }
 }
 
 /// Seconds of speed history the graph shows.
@@ -122,7 +137,7 @@ impl Extension for Downloads {
             }
             client::Event::GameStarted { .. } if !self.settings.while_playing => {
                 for (id, d) in &ctx.state.downloads {
-                    if matches!(d.phase, model::DownloadPhase::Downloading | model::DownloadPhase::Checking) && !d.paused {
+                    if matches!(d.phase, model::DownloadPhase::Preparing | model::DownloadPhase::Downloading | model::DownloadPhase::Checking) && !d.paused {
                         ctx.send(client::Command::PauseDownload { app_id: *id });
                         self.auto_paused.push(*id);
                     }
@@ -255,7 +270,7 @@ impl Downloads {
             self.region_sent = true;
             ctx.send(region_command(&self.settings.region));
         }
-        let want = (if self.settings.limit_bandwidth { self.settings.limit_kbps as u64 } else { 0 }, self.settings.connections);
+        let want = (self.settings.engine_limit(ctx.state.playing.is_some()), self.settings.connections);
         if self.sent != Some(want) {
             ctx.send(client::Command::DownloadLimits { limit_kbps: want.0, concurrency: want.1 });
             self.sent = Some(want);
@@ -531,6 +546,15 @@ impl Downloads {
                 ui.add(super::settings::toggle(&mut s.while_playing));
                 ui.end_row();
 
+                ui.label(w::text_medium(t!("Limit bandwidth while playing"), 14.0, t.text));
+                ui.add_enabled_ui(s.while_playing, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.add(super::settings::toggle(&mut s.limit_playing));
+                        ui.add_enabled(s.limit_playing, egui::Slider::new(&mut s.playing_kbps, 256..=100_000).logarithmic(true).suffix(" KB/s"));
+                    });
+                });
+                ui.end_row();
+
                 ui.label(w::text_medium(t!("Only auto-update games between"), 14.0, t.text));
                 ui.horizontal(|ui| {
                     ui.add(super::settings::toggle(&mut s.schedule));
@@ -710,4 +734,22 @@ fn notes(ui: &mut Ui, t: &Theme, d: &model::DownloadStatus) {
         t!("{n} parts of this game were skipped (your license doesn't include them)", n = d.notes.len())
     };
     ui.label(w::text(format!("{}  {text}", ui::icons::INFO), 12.0, t.text_faint)).on_hover_text(d.notes.join("\n"));
+}
+
+#[cfg(test)]
+mod limit_tests {
+    use super::*;
+
+    #[test]
+    fn games_get_the_lower_limit() {
+        let mut s = DownloadSettings::default();
+        assert_eq!((s.engine_limit(false), s.engine_limit(true)), (0, 2_500));
+        s.limit_bandwidth = true;
+        assert_eq!((s.engine_limit(false), s.engine_limit(true)), (10_000, 2_500));
+        s.limit_kbps = 1_000;
+        assert_eq!(s.engine_limit(true), 1_000);
+        s.limit_playing = false;
+        s.limit_bandwidth = false;
+        assert_eq!(s.engine_limit(true), 0);
+    }
 }

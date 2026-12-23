@@ -604,6 +604,12 @@ impl Extension for Store {
         if let Some(r) = &mut self.reviews {
             r.on_event(event, ctx);
         }
+        // A trailer left playing behind the game would keep decoding video and
+        // repainting the window, taking frames from the game.
+        if let (client::Event::GameStarted { .. }, Some((_, p))) = (event, &mut self.trailer) {
+            p.fullscreen = false;
+            p.pause();
+        }
         if let client::Event::Wishlist(_) = event {
             self.wish.pending = None;
         }

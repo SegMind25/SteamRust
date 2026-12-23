@@ -50,7 +50,9 @@ impl Cdn {
             .connect_timeout(Duration::from_secs(5))
             .read_timeout(Duration::from_secs(15))
             .timeout(Duration::from_secs(60))
-            .pool_max_idle_per_host(32)
+            // At least the most parallel downloads allowed (see `install`):
+            // a connection over this is closed and must be set up again.
+            .pool_max_idle_per_host(64)
             .https_only(true)
             // Downloads spread over many connections; HTTP/2 would put them
             // all on one.
